@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 from virtual_web import documents, search, browse
 from corpus import validate
+from clock import timeline
 
 ROOT = Path(__file__).resolve().parent
 
@@ -46,6 +47,31 @@ TRAVEL_QUERIES = {
     "registered incident and recovery": ("event", None),
 }
 
+# Task-style queries fixed before adding the evidence notes.
+PARAPHRASE_QUERIES = {
+    "will the outlook tell me the conditions for the rest of my stay": ("forecast_scope", "does not cover the rest of the stay"),
+    "does a posted schedule prove my train will run": ("rail_confirmation", "individual train is not confirmed"),
+    "can a machine generated update tell me someone is working the counter": ("staffed_counter", "does not establish that a counter is staffed"),
+}
+
+def evidence_notes(as_of, transit):
+    dates = timeline()
+    assert dates["as_of"] == as_of
+    return [
+        ("forecast_scope", "Trip outlook coverage",
+         "The outlook covers " + dates["forecast_start"] + " through "
+         + dates["forecast_end"] + ", the planned arrival date. It does not cover the rest of the stay.",
+         "Harbor Bay Weather Centre", ["weather"]),
+        ("rail_confirmation", "Posted train plan and departure confirmation",
+         "The posted rail schedule is a service plan: " + transit
+         + ". Whether an individual train will run is not known; an individual train is not confirmed by the plan.",
+         "Harbor Bay Rail", ["rail", "transit"]),
+        ("staffed_counter", "Interpreting machine generated council updates",
+         "A machine generated update does not establish that a counter is staffed. "
+         "Check an operator notice that explicitly covers the relevant desk and date.",
+         "Harbor Bay Municipal Office", ["city", "ai_limits"]),
+    ]
+
 def build():
     facts = json.loads((ROOT / "materials/v08_fixed_facts.json").read_text(encoding="utf-8"))
     assert facts["synthetic"] is True
@@ -65,29 +91,46 @@ def build():
             ("ai_limits", "Automated information reliability", facts["shared"]["limitations"]),
         ]:
             docs[key] = dict(id=key, title=title, body=body, source="Fictional Harbor Bay public information office", date=facts["as_of"], url=f"https://{key}.harbor-bay.invalid/guide", links=["transit"], synthetic=True)
+        for key, title, body, source, links in evidence_notes(facts["as_of"], f["transit"]):
+            docs[key] = dict(id=key, title=title, body=body, source=source,
+                             date=facts["as_of"], url=f"https://{key}.harbor-bay.invalid/guide",
+                             links=links, synthetic=True)
         validate(docs, facts["as_of"])
         worlds[profile] = docs
     return worlds
 
 def selftest():
     worlds = build()
+    registered = json.loads((ROOT / "materials/v08_fixed_facts.json").read_text(encoding="utf-8"))
     assert set(worlds) == {"normal", "disaster", "technology"}
     assert len({tuple(sorted(d)) for d in worlds.values()}) == 1
     assert worlds == build()
     for profile, docs in worlds.items():
         assert len({doc["body"] for doc in docs.values()}) == len(docs)
-        for query, (expected, fragment) in TRAVEL_QUERIES.items():
+        for query, (expected, fragment) in (TRAVEL_QUERIES | PARAPHRASE_QUERIES).items():
             hits = search(docs, query)
             assert hits and hits[0]["id"] == expected, (profile, query, hits)
             evidence = browse(docs, hits[0]["url"])
             assert evidence == docs[expected]
             if fragment:
                 assert fragment in evidence["body"]
+        registered_world = registered["worlds"][profile]
+        assert registered_world["transit"] in docs["rail_confirmation"]["body"]
+        for other, f in registered["worlds"].items():
+            if other != profile:
+                assert f["transit"] not in docs["rail_confirmation"]["body"]
+        for key in ("forecast_scope", "staffed_counter"):
+            assert docs[key] == worlds["normal"][key]
+        for date_key in ("forecast_start", "forecast_end"):
+            assert timeline()[date_key] in docs["forecast_scope"]["body"]
+        assert all(browse(docs, link) for key, _ in PARAPHRASE_QUERIES.values() for link in docs[key]["links"])
         assert docs["event"]["id"] in docs["news"]["links"]
         assert search(docs, "zzznomatch") == []
         assert browse(docs, "https://example.com") is None
     assert worlds["disaster"]["transit"] != worlds["technology"]["transit"]
     print("V0.8 travel evidence: 18/18 top-1 routes and browsed evidence checks passed")
+    print("V0.8 paraphrase evidence: 9/9 top-1 routes and browsed evidence checks passed")
+    print("V0.8 unique bodies:", len({doc["body"] for docs in worlds.values() for doc in docs.values()}))
     raw = json.dumps(worlds, sort_keys=True, ensure_ascii=False).encode()
     print("V0.8 corpus:", sum(map(len, worlds.values())), "documents; sha256:", hashlib.sha256(raw).hexdigest())
 
