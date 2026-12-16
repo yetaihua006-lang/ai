@@ -11,16 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Acquire CoronaNet source and sample records
+      - name: Acquire CoronaNet source and summarize sample metadata
         run: |
           mkdir -p /tmp/worldlab-materials
           git clone --depth 1 --filter=blob:none --no-checkout https://github.com/CoronaNetDataScience/corona_tscs.git /tmp/coronanetsrc
           cd /tmp/coronanetsrc
-          git rev-parse HEAD > /tmp/worldlab-materials/REVISION.txt
+          git rev-parse HEAD | tee /tmp/worldlab-materials/REVISION.txt
           file=data/CoronaNet/data_bulk/coronanet_release.csv.gz
           git show "HEAD:$file" > /tmp/worldlab-materials/source.csv.gz
           gzip -t /tmp/worldlab-materials/source.csv.gz
-          sha256sum /tmp/worldlab-materials/source.csv.gz
+          sha256sum /tmp/worldlab-materials/source.csv.gz > /tmp/worldlab-materials/SHA256.txt
+          cat /tmp/worldlab-materials/SHA256.txt
           python3 - <<'PY'
           import csv, gzip, json, collections
           from pathlib import Path
@@ -38,20 +39,34 @@ jobs:
                   seen.add(key)
                   g=r.get('type','unknown')
                   if len(groups[g])<100:
-                      groups[g].append({k:r.get(k,'') for k in ['record_id','policy_id','type','description','country','province','city','date_announced','date_start','date_end','link','institution_status','travel_mechanism']})
+                      groups[g].append((g, *(bool((r.get(k) or '').strip())
+                                             for k in ('date_announced', 'country', 'link'))))
           selected=[]
           while len(selected)<100 and any(groups.values()):
               for g in sorted(groups):
                   if groups[g] and len(selected)<100:
                       selected.append(groups[g].pop(0))
           assert len(selected)==100
-          (root/'sample.json').write_text(json.dumps(selected,ensure_ascii=False,indent=2),encoding='utf-8')
-          print('Selected:',len(selected),'Categories:',dict(collections.Counter(x['type'] for x in selected)))
+          counts = dict(collections.Counter(row[0] for row in selected))
+          summary = {
+              'selected': len(selected),
+              'category_counts': counts,
+              'fields_present': {key: sum(row[i] for row in selected)
+                                 for i, key in enumerate(('date_announced', 'country', 'link'), 1)},
+          }
+          (root/'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
+          print('Selected:', len(selected), 'Categories:', counts)
+          print('Field coverage:', summary['fields_present'])
           PY
           printf '%s\n' 'Historical source only; not a synthetic world. Cheng et al. (2020), COVID-19 Government Response Event Dataset (CoronaNet v1.0), Nature Human Behaviour, DOI:10.1038/s41562-020-0909-7. CC BY-NC 2.0 per https://coronanet-project.org/download.html. Underlying linked documents may have separate rights.' > /tmp/worldlab-materials/SOURCE.txt
           rm /tmp/worldlab-materials/source.csv.gz
       - uses: actions/upload-artifact@v4
         with:
-          name: historical-source-review
-          path: /tmp/worldlab-materials/
+          name: historical-source-metadata
+          path: |
+            /tmp/worldlab-materials/REVISION.txt
+            /tmp/worldlab-materials/SOURCE.txt
+            /tmp/worldlab-materials/SHA256.txt
+            /tmp/worldlab-materials/summary.json
+          if-no-files-found: error
           retention-days: 7
