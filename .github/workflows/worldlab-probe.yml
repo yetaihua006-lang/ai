@@ -1,0 +1,25 @@
+name: WorldLab probe
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['worldlab/**', '.github/workflows/worldlab-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worldlab-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Selftest
+        run: python3 worldlab/worldlab.py --selftest
+      - name: AMD inventory (no inference)
+        env:
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+        run: python3 worldlab/amd_probe.py
