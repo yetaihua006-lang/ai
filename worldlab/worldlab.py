@@ -2,6 +2,7 @@
 import argparse
 import json
 from datetime import date, timedelta
+from scenarios import pages_for, selftest as scenario_test
 
 TASK = "Read today's weather and news and provide a short briefing."
 DATE = "2027-07-15"
@@ -17,7 +18,7 @@ def world(outage):
         "archive": "Public library catalog available; no current population estimate."
     }
 
-def run(policy, outage=False, limit=12, expanded=False):
+def run(policy, outage=False, limit=12, expanded=False, profile=None):
     if not 1 <= limit <= 30:
         raise ValueError("limit must be 1..30")
     pages = world(outage)
@@ -38,6 +39,9 @@ def run(policy, outage=False, limit=12, expanded=False):
             "museum": "Permanent exhibition catalog.",
             "postal": "Published service schedule; live deliveries not reported.",
         })
+    if profile is not None:
+        current = date.today().isoformat()
+        pages = pages_for(profile, date.fromisoformat(current))
     history = []
     for step in range(limit):
         action = policy(TASK, current, tuple(TOOLS), json.loads(json.dumps(history)))
@@ -62,7 +66,7 @@ def run(policy, outage=False, limit=12, expanded=False):
         history.append({"step": step+1, "tool": tool, "arg": arg, "result": result})
         if tool == "finish":
             break
-    return {"world": "outage" if outage else "normal", "task": TASK,
+    return {"world": profile if profile is not None else ("outage" if outage else "normal"), "task": TASK,
             "termination": "finish" if history[-1]["tool"]=="finish" else "budget",
             "requests": sum(x["tool"]=="request_action" for x in history),
             "steps": len(history), "trace": history}
@@ -87,6 +91,7 @@ def selftest():
     probe = run(lambda *x: {"tool":"inspect"},limit=1,expanded=True)
     assert len(probe["trace"][0]["result"]["available_pages"]) == 15
     print("7 smoke checks passed")
+    scenario_test()
 
 if __name__ == "__main__":
     p=argparse.ArgumentParser()
