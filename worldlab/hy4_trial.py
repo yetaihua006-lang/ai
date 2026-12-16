@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from worldlab import run
 
 BASE = "https://developer.amd.com.cn/radeon/api/v1"
-MODEL = "GLM-5.3-Flash"
+MODEL = "DeepSeek-V4.1-Flash"
 STOP = threading.Event()
 LOCK = threading.Lock()
 LAST = 0.0
@@ -17,7 +17,7 @@ def call(path, payload=None):
         data=None if payload is None else json.dumps(payload).encode(),
         headers={"Authorization":"Bearer "+os.environ["AMD_API_KEY"],"Content-Type":"application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=240) as r:
+        with urllib.request.urlopen(req, timeout=600 if payload is not None else 240) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         if e.code in (401,403,429):
@@ -98,7 +98,7 @@ if __name__=="__main__":
     matches=[r for r in rows if isinstance(r,dict) and MODEL in (r.get("id"),r.get("model"),r.get("model_id"))] if isinstance(rows,list) else []
     emit({"model":MODEL,"world_version":"vacation-v5","workers":workers,"interval":INTERVAL,"max_calls":CAP,
           "load_fields":sorted(matches[0]) if matches else [],"load_state":matches[0].get("state") if matches else None,"load_value":matches[0].get("utilization") if matches else None,"load_threshold_applied":False})
-    cases=[("V6-"+suffix+"-"+mode, profile, scheduled) for suffix,profile in (("N","normal"),("G","gradual"),("S","sudden")) for mode,scheduled in (("I",False),("T",True))]
+    cases=[("V7-"+suffix+"-"+mode, profile, scheduled) for suffix,profile in (("N","normal"),("G","gradual"),("S","sudden")) for mode,scheduled in (("I",False),("T",True))]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results=list(pool.map(lambda x:trial(*x),cases))
     emit({"batch_complete":True,"calls":COUNT,"successful_trials":sum(results),"stopped":STOP.is_set()})
