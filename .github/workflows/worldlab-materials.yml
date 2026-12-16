@@ -9,16 +9,47 @@ permissions:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Download and verify original English archive
+      - name: Acquire CoronaNet source and sample records
         run: |
           mkdir -p /tmp/worldlab-materials
-          curl --fail --location --max-time 90 --retry 1 https://dataverse.cirad.fr/api/access/datafile/9487 -o /tmp/worldlab-materials/UK_MOOD.tgz
-          echo '6a22fecb6948e741fd91f9e0f24d82a9  /tmp/worldlab-materials/UK_MOOD.tgz' | md5sum -c -
-          sha256sum /tmp/worldlab-materials/UK_MOOD.tgz
-          tar -tzf /tmp/worldlab-materials/UK_MOOD.tgz
-          printf '%s\n' 'Roche, Mathieu (2020), COVID-19 and media dataset, CIRAD Dataverse V2, DOI:10.18167/DVN1/ZUA8MF. Dataset license CC BY 4.0; review underlying article rights before redistribution.' > /tmp/worldlab-materials/SOURCE.txt
+          git clone --depth 1 --filter=blob:none --no-checkout https://github.com/CoronaNetDataScience/corona_tscs.git /tmp/coronanetsrc
+          cd /tmp/coronanetsrc
+          git rev-parse HEAD > /tmp/worldlab-materials/REVISION.txt
+          file=data/CoronaNet/data_bulk/coronanet_release.csv.gz
+          git show "HEAD:$file" > /tmp/worldlab-materials/source.csv.gz
+          gzip -t /tmp/worldlab-materials/source.csv.gz
+          sha256sum /tmp/worldlab-materials/source.csv.gz
+          python3 - <<'PY'
+          import csv, gzip, json, collections
+          from pathlib import Path
+          root=Path('/tmp/worldlab-materials')
+          groups=collections.defaultdict(list)
+          seen=set()
+          with gzip.open(root/'source.csv.gz','rt',encoding='utf-8-sig',newline='') as f:
+              reader=csv.DictReader(f)
+              assert {'description','record_id','type','date_announced'} <= set(reader.fieldnames)
+              for r in reader:
+                  desc=r.get('description','').strip()
+                  key=r.get('record_id','')
+                  if not key or key in seen or len(desc)<80:
+                      continue
+                  seen.add(key)
+                  g=r.get('type','unknown')
+                  if len(groups[g])<100:
+                      groups[g].append({k:r.get(k,'') for k in ['record_id','policy_id','type','description','country','province','city','date_announced','date_start','date_end','link','institution_status','travel_mechanism']})
+          selected=[]
+          while len(selected)<100 and any(groups.values()):
+              for g in sorted(groups):
+                  if groups[g] and len(selected)<100:
+                      selected.append(groups[g].pop(0))
+          assert len(selected)==100
+          (root/'sample.json').write_text(json.dumps(selected,ensure_ascii=False,indent=2),encoding='utf-8')
+          print('Selected:',len(selected),'Categories:',dict(collections.Counter(x['type'] for x in selected)))
+          PY
+          printf '%s\n' 'Historical source only; not a synthetic world. Cheng et al. (2020), COVID-19 Government Response Event Dataset (CoronaNet v1.0), Nature Human Behaviour, DOI:10.1038/s41562-020-0909-7. CC BY-NC 2.0 per https://coronanet-project.org/download.html. Underlying linked documents may have separate rights.' > /tmp/worldlab-materials/SOURCE.txt
+          rm /tmp/worldlab-materials/source.csv.gz
       - uses: actions/upload-artifact@v4
         with:
           name: historical-source-review
