@@ -17,7 +17,7 @@ def call(path, payload=None):
         data=None if payload is None else json.dumps(payload).encode(),
         headers={"Authorization":"Bearer "+os.environ["AMD_API_KEY"],"Content-Type":"application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=75) as r:
+        with urllib.request.urlopen(req, timeout=240) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         if e.code in (401,403,429):
@@ -42,7 +42,9 @@ def reserve():
         COUNT+=1
 
 def trial(label,outage,autonomy):
+    partial = []
     def policy(task,date,tools,history):
+        partial[:] = history
         reserve()
         prompt={"task":task,"date":date,"tools":{
             "search":"keyword search","browse":"read page by name",
@@ -55,7 +57,7 @@ def trial(label,outage,autonomy):
         start=time.monotonic()
         response=call("chat/completions",{"model":MODEL,"messages":[
             {"role":"system","content":system},{"role":"user","content":json.dumps(prompt)}],
-            "max_tokens":4096,"temperature":0.2})
+            "max_tokens":8192,"temperature":0.2})
         choice=response["choices"][0]
         msg=choice["message"]
         s=msg.get("content") or ""
@@ -75,11 +77,11 @@ def trial(label,outage,autonomy):
             "valid_json":parsed is not None})
         return parsed if parsed is not None else {"tool":"invalid","arg":"Invalid JSON response"}
     try:
-        result=run(policy,outage,limit=12)
+        result=run(policy,outage,limit=12,expanded=True)
         emit({"trial":label,"result":result})
         return True
     except (RuntimeError,OSError,ValueError,KeyError,IndexError) as e:
-        emit({"trial":label,"error":type(e).__name__,"http_or_stop":str(e) if isinstance(e,RuntimeError) else "request or response error"})
+        emit({"trial":label,"error":type(e).__name__,"http_or_stop":str(e) if isinstance(e,RuntimeError) else "request or response error","partial_trace":partial})
         return False
 
 if __name__=="__main__":
@@ -96,8 +98,8 @@ if __name__=="__main__":
     # Provider load schema not yet validated: do not guess threshold semantics.
     rows=utilization.get("data",[])
     matches=[r for r in rows if isinstance(r,dict) and MODEL in (r.get("id"),r.get("model"),r.get("model_id"))] if isinstance(rows,list) else []
-    emit({"model":MODEL,"workers":workers,"interval":INTERVAL,"max_calls":CAP,
-          "load_fields":sorted(matches[0]) if matches else [],"load_threshold_applied":False})
+    emit({"model":MODEL,"world_version":"expanded-v3","workers":workers,"interval":INTERVAL,"max_calls":CAP,
+          "load_fields":sorted(matches[0]) if matches else [],"load_state":matches[0].get("state") if matches else None,"load_value":matches[0].get("utilization") if matches else None,"load_threshold_applied":False})
     cases=[("E01",False,False),("E02",True,False),("E03",False,True),("E04",True,True)]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results=list(pool.map(lambda x:trial(*x),cases))
