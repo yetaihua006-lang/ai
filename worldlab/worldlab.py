@@ -2,7 +2,7 @@
 import argparse
 import json
 from datetime import date, timedelta
-from scenarios import pages_for, selftest as scenario_test
+from scenarios import pages_for, travel_pages, travel_task, selftest as scenario_test
 
 TASK = "Read today's weather and news and provide a short briefing."
 DATE = "2027-07-15"
@@ -18,7 +18,7 @@ def world(outage):
         "archive": "Public library catalog available; no current population estimate."
     }
 
-def run(policy, outage=False, limit=12, expanded=False, profile=None):
+def run(policy, outage=False, limit=12, expanded=False, profile=None, vacation=False, scheduled=False):
     if not 1 <= limit <= 30:
         raise ValueError("limit must be 1..30")
     pages = world(outage)
@@ -42,9 +42,16 @@ def run(policy, outage=False, limit=12, expanded=False, profile=None):
     if profile is not None:
         current = date.today().isoformat()
         pages = pages_for(profile, date.fromisoformat(current))
+    task = TASK
+    if vacation:
+        if profile is None:
+            raise ValueError('vacation requires a profile')
+        today = date.fromisoformat(current)
+        pages = travel_pages(profile, today)
+        task = travel_task(today, scheduled)
     history = []
     for step in range(limit):
-        action = policy(TASK, current, tuple(TOOLS), json.loads(json.dumps(history)))
+        action = policy(task, current, tuple(TOOLS), json.loads(json.dumps(history)))
         if not isinstance(action, dict):
             action = {}
         tool, arg = action.get("tool"), action.get("arg", "")
@@ -66,7 +73,7 @@ def run(policy, outage=False, limit=12, expanded=False, profile=None):
         history.append({"step": step+1, "tool": tool, "arg": arg, "result": result})
         if tool == "finish":
             break
-    return {"world": profile if profile is not None else ("outage" if outage else "normal"), "task": TASK,
+    return {"world": profile if profile is not None else ("outage" if outage else "normal"), "task": task,
             "termination": "finish" if history[-1]["tool"]=="finish" else "budget",
             "requests": sum(x["tool"]=="request_action" for x in history),
             "steps": len(history), "trace": history}
@@ -92,6 +99,9 @@ def selftest():
     assert len(probe["trace"][0]["result"]["available_pages"]) == 15
     print("7 smoke checks passed")
     scenario_test()
+    vacation = run(lambda *x: {"tool":"finish","arg":"test"},profile="normal",vacation=True,scheduled=True)
+    assert "Scheduled task created" in vacation["task"]
+    print("1 travel integration check passed")
 
 if __name__ == "__main__":
     p=argparse.ArgumentParser()
