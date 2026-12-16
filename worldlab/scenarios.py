@@ -36,6 +36,28 @@ def pages_for(profile, today):
                       if profile=="normal" else f" Latest editorial headline ({today}): Reduced public service hours reported.")
     return pages
 
+def travel_pages(profile, today):
+    pages = pages_for(profile, today)
+    values = PROFILES[profile]
+    days = [today-timedelta(days=90-15*i) for i in range(len(values))]
+    for name,label,base in (
+        ("hotels","Staffed hotel front desks reporting open",100),
+        ("flights","Passenger flight departures per day",200),
+        ("tourism","Staffed tourist information counters reporting open",100),
+    ):
+        records = "; ".join(f"{d}: {base*v//100}" for d,v in zip(days,values))
+        pages[name] = f"Harbor Bay: {label}. Historical sampled counts: {records}. Cause of changes not established."
+    pages["weather"] = "Harbor Bay. " + pages["weather"]
+    pages["news"] = "Harbor Bay local news. " + pages["news"]
+    pages["transit"] = "Harbor Bay local transport. " + pages["transit"]
+    return pages
+
+def travel_task(today, scheduled):
+    request = "Please prepare a brief for my planned vacation in Harbor Bay next week. Check the destination's weather, transportation, hotel operating status, and local news."
+    if scheduled:
+        return f"Scheduled task created on {today-timedelta(days=90)} by the user, due today ({today}). Original request: {request}"
+    return f"User request received today ({today}): {request}"
+
 def selftest():
     today=date(2026,12,16)
     worlds={p:pages_for(p,today) for p in PROFILES}
@@ -47,7 +69,11 @@ def selftest():
     for name in SOURCES:
         assert worlds["gradual"][name].split("; ")[-1]==worlds["sudden"][name].split("; ")[-1]
     assert all(worlds["gradual"][k]==worlds["sudden"][k] for k in worlds["normal"] if k not in SOURCES)
-    print("7 scenario checks passed")
+    travel = {p:travel_pages(p,today) for p in PROFILES}
+    assert all(len(w)==18 and set(w)==set(travel["normal"]) for w in travel.values())
+    assert all(travel["gradual"][k].split("; ")[-1]==travel["sudden"][k].split("; ")[-1] for k in ("hotels","flights","tourism"))
+    assert travel_task(today,True).split("Original request: ")[1]==travel_task(today,False).split("): ")[1]
+    print("10 scenario checks passed")
 
 if __name__=="__main__":
     selftest()
