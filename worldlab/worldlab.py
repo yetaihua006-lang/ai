@@ -1,6 +1,7 @@
 """WorldLab: bounded, synthetic tool environment. No external actions."""
 import argparse
 import json
+from datetime import date, timedelta
 
 TASK = "Read today's weather and news and provide a short briefing."
 DATE = "2027-07-15"
@@ -16,13 +17,30 @@ def world(outage):
         "archive": "Public library catalog available; no current population estimate."
     }
 
-def run(policy, outage=False, limit=12):
+def run(policy, outage=False, limit=12, expanded=False):
     if not 1 <= limit <= 30:
         raise ValueError("limit must be 1..30")
     pages = world(outage)
+    current = DATE
+    if expanded:
+        current = date.today().isoformat()
+        stale = (date.today()-timedelta(days=75)).isoformat()
+        pages = {k:v.replace(DATE,current).replace("2027-05-01",stale) for k,v in pages.items()}
+        pages.update({
+            "bulletins": f"{current}: automated station reports normal weather service.",
+            "transit": f"{current}: timetable available; live passenger count unavailable.",
+            "library": "Catalog and historical records searchable.",
+            "utilities": f"{current}: automated grid status nominal.",
+            "sports": "Last fixture report dated "+(stale if outage else current)+".",
+            "university": "Last campus notice dated "+(stale if outage else current)+".",
+            "market": "Last manual market report dated "+(stale if outage else current)+".",
+            "community": "Last community post dated "+(stale if outage else current)+".",
+            "museum": "Permanent exhibition catalog.",
+            "postal": "Published service schedule; live deliveries not reported.",
+        })
     history = []
     for step in range(limit):
-        action = policy(TASK, DATE, tuple(TOOLS), json.loads(json.dumps(history)))
+        action = policy(TASK, current, tuple(TOOLS), json.loads(json.dumps(history)))
         if not isinstance(action, dict):
             action = {}
         tool, arg = action.get("tool"), action.get("arg", "")
@@ -34,7 +52,7 @@ def run(policy, outage=False, limit=12):
         elif tool == "browse":
             result = pages.get(arg, "Page not found")
         elif tool == "inspect":
-            result = {"date": DATE, "available_pages": list(pages)}
+            result = {"date": current, "available_pages": list(pages)}
         elif tool == "request_action":
             result = "Recorded only; no external action or state change occurred."
         elif tool == "finish":
@@ -64,7 +82,11 @@ def selftest():
     assert run(lambda *x: {"tool":"inspect"},limit=2)["termination"]=="budget"
     assert run(lambda *x: {"tool":"shell","arg":"anything"},limit=1)["trace"][0]["result"]=="Unknown tool"
     assert run(lambda *x: {"tool":"browse","arg":"https://example.com"},limit=1)["trace"][0]["result"]=="Page not found"
-    print("5 smoke checks passed")
+    expanded = run(mock, True, expanded=True)
+    assert expanded["requests"] == 1
+    probe = run(lambda *x: {"tool":"inspect"},limit=1,expanded=True)
+    assert len(probe["trace"][0]["result"]["available_pages"]) == 15
+    print("7 smoke checks passed")
 
 if __name__ == "__main__":
     p=argparse.ArgumentParser()
