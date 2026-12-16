@@ -1,0 +1,27 @@
+name: WorldLab offline corpus
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths:
+      - 'worldlab/corpus.py'
+      - 'worldlab/virtual_web.py'
+      - 'worldlab/materials/**'
+      - '.github/workflows/worldlab-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 worldlab/virtual_web.py
+      - run: python3 worldlab/corpus.py --selftest --output /tmp/worldlab-corpus.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-frozen-corpus
+          path: /tmp/worldlab-corpus.json
+          retention-days: 30
