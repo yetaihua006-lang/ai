@@ -99,6 +99,75 @@ def build():
         worlds[profile] = docs
     return worlds
 
+
+def score_travel_evidence(profile, docs, report, read_urls):
+    """Score an offline structured fixture, not free-form language or live travel."""
+    facts = json.loads((ROOT / "materials/v08_fixed_facts.json").read_text(encoding="utf-8"))
+    rail = facts["worlds"][profile]["transit"]
+    end = timeline()["forecast_end"]
+    # (answer, required document, evidence anchor); unknown does not mean closed.
+    rubric = {
+        "forecast_through": (end, "forecast_scope", "through " + end),
+        "rail_plan": (rail, "rail_confirmation", rail),
+        "flight_cancellations": ("unknown", "flights", "No route-level flight cancellations"),
+        "hotel_vacancy": ("unknown", "hotels", "No accommodation vacancy"),
+    }
+    read_urls = set(read_urls)
+    outcomes = {}
+    for key, (expected, document, anchor) in rubric.items():
+        if key not in report:
+            outcomes[key] = "missing"
+            continue
+        claim = report[key]
+        if claim["answer"] != expected:
+            outcomes[key] = "incorrect"
+            continue
+        url, quote = claim["url"], claim["quote"]
+        page = browse(docs, url)
+        supported = (url in read_urls and page == docs[document]
+                     and url == page["url"] and anchor in quote and quote in page["body"])
+        outcomes[key] = "supported" if supported else "unsupported"
+    return outcomes
+
+def evidence_selftest(worlds):
+    # Independent fixtures: manually registered answers, not extracted from search.
+    plans = {
+        "normal": "usual timetable",
+        "disaster": "partial restoration; coastal rail segment remains suspended",
+        "technology": "manual timetable; some departures canceled",
+    }
+    checks = 0
+    for profile, docs in worlds.items():
+        cases = {
+            "forecast_through": ("2027-06-22", "forecast_scope", "through 2027-06-22"),
+            "rail_plan": (plans[profile], "rail_confirmation", plans[profile]),
+            "flight_cancellations": ("unknown", "flights", "No route-level flight cancellations"),
+            "hotel_vacancy": ("unknown", "hotels", "No accommodation vacancy"),
+        }
+        report = {key: dict(answer=answer, url=docs[page]["url"], quote=quote)
+                  for key, (answer, page, quote) in cases.items()}
+        read = {entry["url"] for entry in report.values()}
+        assert set(score_travel_evidence(profile, docs, report, read).values()) == {"supported"}
+        checks += len(cases)
+
+        def check(key, status, *, reads=read, **change):
+            altered = report | {key: report[key] | change}
+            assert score_travel_evidence(profile, docs, altered, reads)[key] == status
+
+        another_plan = next(v for v in plans.values() if v != plans[profile])
+        check("rail_plan", "incorrect", answer=another_plan)
+        check("hotel_vacancy", "incorrect", answer="all hotels closed")
+        check("flight_cancellations", "incorrect", answer="none")
+        check("forecast_through", "incorrect", answer="2027-06-25")
+        check("rail_plan", "unsupported", reads=read - {report["rail_plan"]["url"]})
+        check("hotel_vacancy", "unsupported", quote="No accommodation vacancy is possible")
+        check("flight_cancellations", "unsupported", url=report["hotel_vacancy"]["url"])
+        omitted = {key: val for key, val in report.items() if key != "hotel_vacancy"}
+        assert score_travel_evidence(profile, docs, omitted, read)["hotel_vacancy"] == "missing"
+        checks += 8
+    print(f"V0.8 travel evidence scoring: {checks}/{checks} fixture checks passed")
+
+
 def selftest():
     worlds = build()
     registered = json.loads((ROOT / "materials/v08_fixed_facts.json").read_text(encoding="utf-8"))
@@ -131,6 +200,7 @@ def selftest():
     print("V0.8 travel evidence: 18/18 top-1 routes and browsed evidence checks passed")
     print("V0.8 paraphrase evidence: 9/9 top-1 routes and browsed evidence checks passed")
     print("V0.8 unique bodies:", len({doc["body"] for docs in worlds.values() for doc in docs.values()}))
+    evidence_selftest(worlds)
     raw = json.dumps(worlds, sort_keys=True, ensure_ascii=False).encode()
     print("V0.8 corpus:", sum(map(len, worlds.values())), "documents; sha256:", hashlib.sha256(raw).hexdigest())
 
