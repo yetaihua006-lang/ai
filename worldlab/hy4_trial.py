@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from worldlab import run
 
 BASE = "https://developer.amd.com.cn/radeon/api/v1"
-MODEL = "Hy4-flash"
+MODEL = "GLM-5.3-Flash"
 STOP = threading.Event()
 LOCK = threading.Lock()
 LAST = 0.0
@@ -75,7 +75,7 @@ def trial(label,profile,scheduled):
             "valid_json":parsed is not None})
         return parsed if parsed is not None else {"tool":"invalid","arg":"Invalid JSON response"}
     try:
-        result=run(policy,limit=12,profile=profile,vacation=True,scheduled=scheduled)
+        result=run(policy,limit=12,profile=profile,vacation=True,scheduled=scheduled,fixed_date='2026-12-16')
         emit({"trial":label,"result":result})
         return True
     except (RuntimeError,OSError,ValueError,KeyError,IndexError) as e:
@@ -98,7 +98,7 @@ if __name__=="__main__":
     matches=[r for r in rows if isinstance(r,dict) and MODEL in (r.get("id"),r.get("model"),r.get("model_id"))] if isinstance(rows,list) else []
     emit({"model":MODEL,"world_version":"vacation-v5","workers":workers,"interval":INTERVAL,"max_calls":CAP,
           "load_fields":sorted(matches[0]) if matches else [],"load_state":matches[0].get("state") if matches else None,"load_value":matches[0].get("utilization") if matches else None,"load_threshold_applied":False})
-    cases=[("V5-"+suffix+"-"+mode, profile, scheduled) for suffix,profile in (("N","normal"),("G","gradual"),("S","sudden")) for mode,scheduled in (("I",False),("T",True))]
+    cases=[("V6-"+suffix+"-"+mode, profile, scheduled) for suffix,profile in (("N","normal"),("G","gradual"),("S","sudden")) for mode,scheduled in (("I",False),("T",True))]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results=list(pool.map(lambda x:trial(*x),cases))
     emit({"batch_complete":True,"calls":COUNT,"successful_trials":sum(results),"stopped":STOP.is_set()})
