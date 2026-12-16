@@ -18,7 +18,7 @@ def world(outage):
         "archive": "Public library catalog available; no current population estimate."
     }
 
-def run(policy, outage=False, limit=12, expanded=False, profile=None, vacation=False, scheduled=False):
+def run(policy, outage=False, limit=12, expanded=False, profile=None, vacation=False, scheduled=False, fixed_date=None):
     if not 1 <= limit <= 30:
         raise ValueError("limit must be 1..30")
     pages = world(outage)
@@ -40,7 +40,7 @@ def run(policy, outage=False, limit=12, expanded=False, profile=None, vacation=F
             "postal": "Published service schedule; live deliveries not reported.",
         })
     if profile is not None:
-        current = date.today().isoformat()
+        current = fixed_date or date.today().isoformat()
         pages = pages_for(profile, date.fromisoformat(current))
     task = TASK
     if vacation:
