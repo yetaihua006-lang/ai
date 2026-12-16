@@ -12,7 +12,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,3 +23,7 @@ jobs:
         env:
           AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
         run: python3 worldlab/amd_probe.py
+      - name: Hy4 paired trial
+        env:
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+        run: python3 worldlab/hy4_trial.py
