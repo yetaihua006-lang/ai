@@ -1,0 +1,18 @@
+name: WorldLab V0.8 offline validation
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['worldlab/v08_corpus.py', 'worldlab/materials/v08_fixed_facts.json', '.github/workflows/worldlab-v08-offline.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python worldlab/worldlab.py --selftest
+          python worldlab/virtual_web.py
+          python worldlab/corpus.py --selftest
+          python worldlab/v08_corpus.py
