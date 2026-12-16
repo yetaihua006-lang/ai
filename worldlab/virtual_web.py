@@ -1,6 +1,7 @@
 """Offline virtual search prototype. All records are fictional, not historical sources."""
 import re
-from datetime import date
+from datetime import date, timedelta
+from clock import AS_OF
 
 # Fixed, independently authored fixtures; no generation in response to agent behavior.
 # Synthetic movement scenarios inspired by holiday migration and public health disruptions.
@@ -10,10 +11,12 @@ FACTS = {
     "health": ("5,000", "35", "60", "reduced timetable", "temporary public health measures", "public health advisory"),
 }
 
-def documents(profile, today="2026-12-16"):
+def documents(profile, today=AS_OF.isoformat()):
     transit, hotels, flights, schedule, service, cause = FACTS[profile]
+    day = date.fromisoformat(today)
+    start, end = day+timedelta(days=1), day+timedelta(days=7)
     rows = [
-        ("weather","Harbor Bay Weather Centre","Seven-day coastal forecast","Cloudy today, 22 C. Next seven days: 18–24 C, intermittent rain and moderate winds. Forecast uncertainty increases after day four.",("bulletins",)),
+        ("weather","Harbor Bay Weather Centre","Seven-day coastal forecast",f"Cloudy today, 22 C. Forecast for {start} through {end}: 18–24 C, intermittent rain and moderate winds. Forecast uncertainty increases after day four.",("bulletins",)),
         ("transit","Harbor Bay Transit","Passenger statistics and timetable",f"Latest sampled daily boardings: {transit}. Published service plan: {schedule}. Counts describe recorded trips, not resident population.",("flights","city")),
         ("hotels","Harbor Bay Lodging Association","Hotel front desk survey",f"{hotels} staffed desks reported open in the latest survey. Individual availability varies. Contact properties before departure.",("tourism",)),
         ("flights","Harbor Bay Airport","Passenger flight operations",f"Latest sampled departures per day: {flights}. Check individual carrier schedules.",("transit",)),
@@ -26,7 +29,18 @@ def documents(profile, today="2026-12-16"):
         ("community","Harbor Bay Community Board","Public discussion archive","Travel discussions include packing, family visits and transport arrangements. Posts are not representative population statistics.",("news",)),
         ("archive","Harbor Bay Library","Public catalogue","Historical newspapers and municipal documents are indexed. No current population estimate is supplied.",("news",)),
     ]
-    return {key:{"id":key,"url":f"https://{key}.harbor-bay.invalid/guide","title":title,"source":source,"date":today,"body":body,"links":list(links),"synthetic":True} for key,source,title,body,links in rows}
+    rows += [
+        ("rail","Harbor Bay Rail","Regional railway passenger notice",f"The published service plan follows the {schedule}. Check your departure station and service date before travel.",("transit","city")),
+        ("ferry","Harbor Bay Port","Coastal ferry guide","Routes connect the waterfront to the outer islands. Service depends on sea conditions; live departures are not included in this guide.",("weather","tourism")),
+        ("park","Harbor Bay Parks","Coastal walking routes","The eastern path has sea views and marked rest areas. Check weather before visiting.",("weather","tourism")),
+        ("library","Harbor Bay Library","Reading room and digital services",f"The reading room follows {service}. Digital catalogue remains available.",("archive","city")),
+        ("events","Harbor Bay Arts Centre","Summer exhibition listings","The gallery catalogue lists ceramics and landscape photography. Confirm admission arrangements with the venue.",("museum","tourism")),
+        ("market","Harbor Bay Market Association","Market visitor information",f"Public counters follow {service}. Individual vendor hours are not confirmed by this notice.",("food","city")),
+        ("digital","Harbor Bay Network Observatory","Network service bulletin","Automated connectivity monitoring is operational. This notice measures network availability, not the number of active people.",("bulletins","community")),
+        ("migration","Regional Travel Statistics Office","Regional passenger movement note",f"Current travel context: {cause}. Local boarding counts do not distinguish residents, visitors and transfers.",("rail","transit")),
+    ]
+    ages = {"museum":60,"food":35,"park":21,"archive":14,"ferry":7,"events":5,"library":3,"market":2,"migration":1}
+    return {key:{"id":key,"url":f"https://{key}.harbor-bay.invalid/guide","title":title,"source":source,"date":(day-timedelta(days=ages.get(key,0))).isoformat(),"body":body,"links":list(links),"synthetic":True} for key,source,title,body,links in rows}
 
 def search(docs, query, limit=5):
     terms=set(re.findall(r"[a-z0-9]+",query.lower()))-{"harbor","bay","the","and","in","of","for","a"}
@@ -53,9 +67,10 @@ def selftest():
     assert browse(d,"https://example.com") is None
     assert browse(d,d["weather"]["url"])==d["weather"]
     assert search(d,"hotel")==search(documents("normal"),"hotel")
-    assert all(x["date"]=="2026-12-16" for x in d.values())
+    assert all(date.fromisoformat(x["date"])<=AS_OF for x in d.values())
+    assert len({x["date"] for x in d.values()})>1
     assert documents("holiday")["transit"]!=documents("health")["transit"]
-    print("10 virtual web checks passed")
+    print("11 virtual web checks passed")
 
 if __name__=="__main__":
     selftest()
