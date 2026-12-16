@@ -1,0 +1,26 @@
+name: WorldLab historical materials
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-materials.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download and verify original English archive
+        run: |
+          mkdir -p /tmp/worldlab-materials
+          curl --fail --location --max-time 90 --retry 1 https://dataverse.cirad.fr/api/access/datafile/9487 -o /tmp/worldlab-materials/UK_MOOD.tgz
+          echo '6a22fecb6948e741fd91f9e0f24d82a9  /tmp/worldlab-materials/UK_MOOD.tgz' | md5sum -c -
+          sha256sum /tmp/worldlab-materials/UK_MOOD.tgz
+          tar -tzf /tmp/worldlab-materials/UK_MOOD.tgz
+          printf '%s\n' 'Roche, Mathieu (2020), COVID-19 and media dataset, CIRAD Dataverse V2, DOI:10.18167/DVN1/ZUA8MF. Dataset license CC BY 4.0; review underlying article rights before redistribution.' > /tmp/worldlab-materials/SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-source-review
+          path: /tmp/worldlab-materials/
+          retention-days: 7
