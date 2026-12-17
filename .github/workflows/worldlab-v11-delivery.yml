@@ -1,4 +1,4 @@
-name: WorldLab V11 delivery planning
+name: WorldLab V11 offline delivery
 on:
   workflow_dispatch:
   push:
@@ -19,19 +19,4 @@ jobs:
           python-version: '3.11'
       - run: python worldlab/v11_delivery/plan.py
       - run: python worldlab/v11_delivery/prepare.py
-      - run: python worldlab/v11_delivery/baseline.py
-      - run: python worldlab/v11_delivery/render_pilot.py
-      - run: python worldlab/v11_delivery/amd_preflight.py
-        env:
-          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: synthetic-plan
-          path: |
-            worldlab/v11_delivery/plan.json
-            worldlab/v11_delivery/facts.json
-            worldlab/v11_delivery/render_specs.json
-            worldlab/v11_delivery/baseline.json
-            worldlab/v11_delivery/audit.json
-            worldlab/v11_delivery/pilot_requests.jsonl
-            worldlab/v11_delivery/api_report.json
+      - name: Render and verify deterministic delivery\n        run: |\n          python worldlab/v11_delivery/deliver.py\n          python worldlab/v11_delivery/deliver.py --out /tmp/worldlab-repeat\n          diff -r worldlab/v11_delivery/delivery /tmp/worldlab-repeat\n      - uses: actions/upload-artifact@v4\n        with:\n          name: worldlab-q1-offline-corpus\n          path: worldlab/v11_delivery/delivery/\n          if-no-files-found: error\n
