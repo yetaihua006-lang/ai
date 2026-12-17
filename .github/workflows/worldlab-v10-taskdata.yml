@@ -5,6 +5,7 @@ on:
     branches: [gpt/worldlab-v01]
     paths:
       - 'worldlab/v10_taskdata/**'
+      - 'worldlab/worldgen/project_observations.py'
       - '.github/workflows/worldlab-v10-taskdata.yml'
   workflow_dispatch:
 
@@ -29,3 +30,6 @@ jobs:
       - name: Check rebuild is deterministic (no diff)
         run: |
           git diff --exit-code -- worldlab/v10_taskdata/task_facts.json worldlab/v10_taskdata/task_fact_map.json
+
+      - name: Task-independent observation projection
+        run: python worldlab/worldgen/project_observations.py
