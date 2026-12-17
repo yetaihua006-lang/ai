@@ -5,7 +5,7 @@ on:
     branches: [gpt/worldlab-v01]
     paths:
       - 'worldlab/v10_taskdata/**'
-      - 'worldlab/worldgen/project_observations.py'
+      - 'worldlab/worldgen/**'
       - '.github/workflows/worldlab-v10-taskdata.yml'
   workflow_dispatch:
 
@@ -33,3 +33,6 @@ jobs:
 
       - name: Task-independent observation projection
         run: python worldlab/worldgen/project_observations.py
+
+      - name: World evolution kernel self-test
+        run: python worldlab/worldgen/kernel/evolution.py
