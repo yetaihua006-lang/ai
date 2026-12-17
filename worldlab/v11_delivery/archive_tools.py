@@ -24,7 +24,7 @@ RULES = (
     "用返回的 doc_id 调用 read_archive 读原文，不猜编号。"
     "引用公告必须注明日期；计划时刻、标价和历史记录都不保证实时发车、库存或营业。"
 )
-SEARCH_DESCRIPTION = RULES + " 需直接读档时可传 include_text=true，返回最多两篇原文且仍可按 ID 单独读取。" + " 可直接搜索的字段短词：" + "、".join(FIELD_TERMS) + "。"
+SEARCH_DESCRIPTION = RULES + " 需直接读档时可传 include_text=true，按类别返回最多两篇原文。跨类别旅游简报用 category=全部、keywords=[]、include_text=true，一次获得每类最多两篇原文与出处，然后用结果作答。" + " 可直接搜索的字段短词：" + "、".join(FIELD_TERMS) + "。"
 MODEL_TOOLS = [
     {"type":"function","function":{"name":"search_archive","description":SEARCH_DESCRIPTION,
      "parameters":{"type":"object","additionalProperties":False,
@@ -81,7 +81,14 @@ class ArchiveSession:
             return {"status":"not_found","reason":"outside_district","results":[]}
         words=list(dict.fromkeys(norm(x) for x in keywords))
         if not words and category=="全部":
-            return {"status":"invalid_arguments","reason":"select_category_or_enter_keyword"}
+            if not include_text:
+                return {"status":"invalid_arguments","reason":"select_category_or_enter_keyword"}
+            results=[]
+            for label in RESOURCE_LABELS.values():
+                group=self._search(district,label,[],include_text=True)
+                results.extend(dict(record,category=label) for record in group["results"])
+            return {"status":"ok" if results else "not_found","as_of":self.as_of,
+                    "results":results,"categories_covered":sorted({r["category"] for r in results})}
         ranked=[]
         for d in self.docs.values():
             resource=d.get("resource_id","")
@@ -149,6 +156,11 @@ def main():
     assert query(session,"交通",["平行宇宙车站"])["status"]=="not_found"
     assert query(session,"交通",["四号","平行宇宙车站"])["status"]=="not_found"
     assert query(session,"全部",[])["status"]=="invalid_arguments"
+    overview=session.call("search_archive",dict(district=DISTRICT,category="全部",keywords=[],include_text=True))
+    assert set(overview["categories_covered"])==set(RESOURCE_LABELS.values())
+    assert len(overview["results"])<=12 and all(r["body"] and r["live_status"]=="unknown" for r in overview["results"])
+    assert session.call("search_archive",dict(district="浦东新区",category="全部",keywords=[],include_text=True))["results"]==[]
+    print("travel overview: six categories in one call, bounded full text and district guard passed")
     assert session.call("open_url",{"url":"https://example.com"})["status"]=="invalid_arguments"
     earlier=ArchiveSession(docs,"2027-03-07")
     key=tour[0]["response"]["results"][0]["doc_id"]
