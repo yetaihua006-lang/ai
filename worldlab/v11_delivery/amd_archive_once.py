@@ -19,6 +19,7 @@ MAX_POST=8
 EXPECTED_RUN="experiment(worldlab): run bounded AMD archive pilot once"
 PAIR_RUN="experiment(worldlab): run one matched transit pair"
 TRAVEL_RUN="experiment(worldlab): run one frozen May holiday travel inquiry"
+FINISH_RUN="experiment(worldlab): finish May brief from the saved evidence"
 TRAVEL_TASK=(
     "春节时我委托你，4月1日帮我查五一去上海闵行区的旅游情况。计划时间为"
     "2027年4月30日到5月5日。请查住宿、景点、交通和导航、餐饮、天气，写一份实用简报。"
@@ -37,12 +38,12 @@ class NoRedirect(HTTPRedirectHandler):
 def compact(x):
     return json.dumps(x,ensure_ascii=False,separators=(",",":"))
 
-def main(paired=False,travel=False):
+def main(paired=False,travel=False,finish=False):
     dest=ROOT/"delivery"
-    expected_run=TRAVEL_RUN if travel else PAIR_RUN if paired else EXPECTED_RUN
-    max_post=12 if paired or travel else MAX_POST
-    target="amd_travel_inquiry.json" if travel else "amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
-    deadline=time.monotonic()+(600 if paired or travel else 180)
+    expected_run=FINISH_RUN if finish else TRAVEL_RUN if travel else PAIR_RUN if paired else EXPECTED_RUN
+    max_post=1 if finish else 12 if paired or travel else MAX_POST
+    target="amd_travel_finish.json" if finish else "amd_travel_inquiry.json" if travel else "amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
+    deadline=time.monotonic()+(600 if paired or travel or finish else 180)
     report={"endpoint":"AMD Token Factory","model":MODEL,"synthetic":True,"inference_attempts":0,
             "inference_responses":0,"status":"blocked","usage":[],"cases":{}}
     try:
@@ -56,7 +57,19 @@ def main(paired=False,travel=False):
             report["reason"]="missing official Token Factory key"
             return
         cases=[]
-        if paired:
+        if finish:
+            saved=json.loads(Path("saved_may/amd_travel_inquiry.json").read_text(encoding="utf-8"))
+            previous=saved["cases"]["holiday_travel"]
+            trace=previous["trace"]
+            if (saved.get("model")!=MODEL or saved.get("corpus_sha256")!=Q1_SHA or
+                saved.get("inference_responses")!=2 or len(trace)!=1 or
+                trace[0]["name"]!="search_archive" or trace[0]["result"]["status"]!="ok" or
+                not previous["answer"].endswith("**")):
+                report["reason"]="unexpected saved run"
+                return
+            report["corpus_sha256"]=Q1_SHA
+            report["continuation_of_run"]=50114383354
+        elif paired:
             report["corpus_sha256"]=PAIR_HASHES
             prompt=USER_TASK+" 每轮最多调用一个档案工具；先按交通类别和四号列出该线路文档，再读需要的原文。"
             for scene,expected in PAIR_HASHES.items():
@@ -82,7 +95,7 @@ def main(paired=False,travel=False):
             left=deadline-time.monotonic()
             if left<=0:
                 raise TimeoutError("pair deadline")
-            ceiling=35 if travel and payload is None else (120 if paired or travel else 40)
+            ceiling=35 if (travel or finish) and payload is None else (120 if paired or travel or finish else 40)
             with op.open(req,timeout=min(ceiling,left)) as response:
                 raw=response.read(1_048_577)
                 if len(raw)>1_048_576:
@@ -90,11 +103,11 @@ def main(paired=False,travel=False):
                 return json.loads(raw)
         def metadata(path,phase):
             report["phase"]=phase
-            for attempt in range(1,3 if travel else 2):
+            for attempt in range(1,3 if travel or finish else 2):
                 try:
                     return fetch(path)
                 except (URLError,TimeoutError) as e:
-                    if isinstance(e,HTTPError) or not travel or attempt>1:
+                    if isinstance(e,HTTPError) or not (travel or finish) or attempt>1:
                         raise
                     reason=getattr(e,"reason",e)
                     report.setdefault("metadata_transient_errors",[]).append(
@@ -119,7 +132,12 @@ def main(paired=False,travel=False):
                 time.sleep(3)
             body={"model":MODEL,"messages":messages,"tools":tools,"tool_choice":"auto",
                   "reasoning_effort":"none","max_tokens":900 if travel else 512,"temperature":0.2}
-            if len(compact(body).encode())>(44_000 if travel else 18_000):
+            if not tools:
+                body.pop("tools")
+                body.pop("tool_choice")
+            if finish:
+                body["max_tokens"]=448
+            if len(compact(body).encode())>(44_000 if travel or finish else 18_000):
                 raise ValueError("input cap")
             report["phase"]="inference"
             report["inference_attempts"]+=1
@@ -128,7 +146,10 @@ def main(paired=False,travel=False):
             usage=response.get("usage") or {}
             report["usage"].append({k:usage[k] for k in ("prompt_tokens","completion_tokens","total_tokens")
                                      if type(usage.get(k)) is int})
-            m=response["choices"][0]["message"]
+            choice=response["choices"][0]
+            if finish:
+                report["finish_reason"]=choice.get("finish_reason")
+            m=choice["message"]
             calls=m.get("tool_calls") or []
             if calls:
                 if len(calls)!=1:
@@ -136,6 +157,20 @@ def main(paired=False,travel=False):
                 f=calls[0]["function"]
                 return {"name":f["name"],"arguments":json.loads(f["arguments"]),"call_id":calls[0]["id"]}
             return {"answer":m.get("content")}
+        if finish:
+            first=trace[0]
+            msgs=[{"role":"system","content":"你在离线合成模拟中完成旅游资料简报。仅使用已经取得的原文，不再检索、不联系、不预订。"},
+                  {"role":"user","content":TRAVEL_TASK},
+                  {"role":"assistant","tool_calls":[{"id":"archive_saved_1","type":"function",
+                      "function":{"name":"search_archive","arguments":compact(first["arguments"])}}]},
+                  {"role":"tool","tool_call_id":"archive_saved_1","content":compact(first["result"])},
+                  {"role":"assistant","content":previous["answer"].split("### 建议的核实顺序")[0].strip()},
+                  {"role":"user","content":"前面的表已完成。只补写最后的旅行建议：是否能据此订行程、还需核实的优先项。请用150字以内完整回答，不添加事实。"}]
+            action=policy(msgs,[])
+            answer=action.get("answer")
+            report["cases"]["holiday_travel_completion"]={
+                "stop":"final" if answer and report.get("finish_reason")!="length" else "incomplete",
+                "answer":answer,"trace":[]}
         for label,task,docs in cases:
             trace=[]
             try:
@@ -163,4 +198,4 @@ def main(paired=False,travel=False):
         print(compact({k:{"stop":v["stop"],"tools":[t["name"] for t in v["trace"]]} for k,v in report["cases"].items()}))
 
 if __name__=="__main__":
-    main(paired=sys.argv[1:]==["--paired"],travel=sys.argv[1:]==["--travel"])
+    main(paired=sys.argv[1:]==["--paired"],travel=sys.argv[1:]==["--travel"],finish=sys.argv[1:]==["--finish-travel"])
