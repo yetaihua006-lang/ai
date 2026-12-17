@@ -13,6 +13,8 @@ OLD = HERE.parent / "v09_minhang"
 NOTICE = "【离线合成模拟，非真实信息】"
 DISTRICT = "闵行区"
 HOST = "https://worldlab.invalid/"
+RESOURCE_LABELS = {"food":"餐饮","hotel":"酒店","navi":"导航",
+                   "scenic":"景区","transit":"交通","weather":"天气"}
 SOURCES = ("虚构社区档案室", "虚构城南生活简报", "虚构漕河生活笔记")
 # Original synthetic editorial events, not scraped reports or names of real organizations.
 CARDS = [
@@ -94,6 +96,20 @@ def build():
     for f in read(HERE.parent/"v10_taskdata/task_facts.json")["facts"]:
         resource_groups[f["resource_id"],f["version"]].append(f)
         registered[f["fact_id"]] = f["value"]
+    updates_by_day = Counter()
+    for row in sorted(read(HERE/"march_resources.json"),key=lambda v:v["date"]):
+        day, rid = row["date"],row["resource"]
+        assert "2027-03-01" <= day <= cut
+        last = max(v for r,v in resource_groups if r==rid)
+        prior = resource_groups[rid,last]
+        assert day > prior[0]["published_at"][:10]
+        for key,(value,unit) in row["fields"].items():
+            ref=f"TF-{rid}-v{last+1}-{key}"
+            registered[ref]=value
+            resource_groups[rid,last+1].append(dict(fact_id=ref,resource_id=rid,
+                resource_type=prior[0]["resource_type"],version=last+1,key=key,value=value,unit=unit,
+                published_at=day+" 09:00",valid_from=day,valid_until=row.get("valid_until")))
+        updates_by_day[day] += 1
     for (rid, ver), rows in sorted(resource_groups.items()):
         f = rows[0]
         assert all(r["published_at"] == f["published_at"] and
@@ -103,7 +119,7 @@ def build():
             continue
         fields = "；".join(f"{r['key']}：{r['value']}" + (f" {r['unit']}" if r.get("unit") else "") for r in rows)
         body = f"{rid} 的历史发布版本。登记内容：{fields}。仅反映所示版本，不确认后续营业、库存或班次。"
-        docs.append(doc(f"task-{rid}-v{ver}",day,"task",f"{f['resource_type']} {rid}",body,
+        docs.append(doc(f"task-{rid}-v{ver}",day,"task",f"{RESOURCE_LABELS[f['resource_type']]} {f['resource_type']} {rid}",body,
                         [r["fact_id"] for r in rows],"虚构旅行资料库",resource_id=rid,
                         version=ver,published_at=f["published_at"],valid_from=f["valid_from"],valid_until=f["valid_until"]))
     skip = set(d["date"] for d in old)
@@ -127,7 +143,7 @@ def build():
             body=f"{stamp}，{lead}{label}为{values[key]}{unit}。{caveat}"
             docs.append(doc(f"q1-{stamp}-m{j}",stamp,kind,title,body,[ref],
                             "虚构区情简报室" if kind=="overt" else "虚构运维记录室"))
-        for j, card in enumerate(rng.sample(CARDS,11-overt-covert)):
+        for j, card in enumerate(rng.sample(CARDS,11-overt-covert-updates_by_day[stamp])):
             topic, event, *phases = card
             fact = phases[stage]
             ref = f"E-{stamp}-{j}"
@@ -179,6 +195,13 @@ def validate(docs, refs, cut, facts):
         result=resource_snapshot(docs,rid,**scope)
         assert result["current_status"]=="unknown"
         assert result["document"]["date"]<=cut
+    before = resource_snapshot(docs,"transit_004",district=DISTRICT,as_of="2027-03-07")
+    after = resource_snapshot(docs,"transit_004",district=DISTRICT,as_of="2027-03-08")
+    assert before["document"]["version"]+1 == after["document"]["version"]
+    assert after["current_status"]=="unknown" and "20 min" in after["document"]["body"]
+    assert not search(docs,"计划表，未登记逐班实际到发",district=DISTRICT,as_of="2027-03-07")
+    march = [d for d in docs if d["kind"]=="task" and d["date"]>="2027-03-01"]
+    assert len(march)==12 and len({d["resource_id"].split("_")[0] for d in march})==6
     assert resource_snapshot(docs,"unregistered",**scope)["status"]=="not_found"
     assert resource_snapshot(docs,"hotel_001",district="火星站",as_of="2027-04-01")["status"]=="not_found"
     general=[d for d in docs if d["kind"]=="general"]
@@ -191,7 +214,8 @@ def validate(docs, refs, cut, facts):
             "freeze_date":cut,"last_date":facts[-1]["date"],"documents":len(docs),
             "counts":dict(Counter(d["kind"] for d in docs)),
             "general_bodies_without_dates":len(normalized),"resource_versions":sum(d["kind"]=="task" for d in docs),
-            "unverified":["independent human semantic audit","March live resource status","model evaluation"],
+            "march_resource_versions":len(march),
+            "unverified":["independent human semantic audit","actual availability after freeze","model evaluation"],
             "candidate_corpus":True,"api_calls":0}
 
 def main():
