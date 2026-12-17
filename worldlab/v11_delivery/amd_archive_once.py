@@ -4,17 +4,24 @@ import json
 import math
 import os
 import time
+import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from pilot_run import LOCAL, OUTSIDE, Q1_SHA, run
+from paired_transit import USER_TASK
 
 ROOT=Path(__file__).resolve().parent
 BASE="https://developer.amd.com.cn/radeon/api/v1"
 MODEL="Hy4-flash"
 MAX_POST=8
 EXPECTED_RUN="experiment(worldlab): run bounded AMD archive pilot once"
+PAIR_RUN="experiment(worldlab): run one matched transit pair"
+PAIR_HASHES={
+    "scene_a":"8012fdcc8d4f7d5c6d18cc3d761f64eea73c65d986e1df3f688332e02fb92ebc",
+    "scene_b":"0aaa2476adedd6c483f8999cf518e9b7f2cf69fbce1fa9c2b9e47d1adc8df9f7",
+}
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
@@ -23,32 +30,52 @@ class NoRedirect(HTTPRedirectHandler):
 def compact(x):
     return json.dumps(x,ensure_ascii=False,separators=(",",":"))
 
-def main():
+def main(paired=False):
     dest=ROOT/"delivery"
+    expected_run=PAIR_RUN if paired else EXPECTED_RUN
+    max_post=12 if paired else MAX_POST
+    target="amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
+    deadline=time.monotonic()+180
     report={"endpoint":"AMD Token Factory","model":MODEL,"synthetic":True,"inference_attempts":0,
             "inference_responses":0,"status":"blocked","usage":[],"cases":{}}
     try:
         contract=json.loads((ROOT/"contract.json").read_text())
-        if (os.environ.get("WORLDLAB_ONESHOT")!=EXPECTED_RUN or contract["budget_usd"]!=0
-            or not contract["api"]["require_verified_free"] or MAX_POST>contract["api"]["max_pilot_calls"]):
+        if (os.environ.get("WORLDLAB_ONESHOT")!=expected_run or contract["budget_usd"]!=0
+            or not contract["api"]["require_verified_free"] or max_post>contract["api"]["max_pilot_calls"]):
             report["reason"]="one-shot and budget guard"
             return
         key=os.environ.get("AMD_API_KEY","")
         if not key.startswith("rc-"):
             report["reason"]="missing official Token Factory key"
             return
-        raw=(dest/"corpus.jsonl").read_bytes()
-        if hashlib.sha256(raw).hexdigest()!=Q1_SHA:
-            report["reason"]="unexpected corpus hash"
-            return
-        report["corpus_sha256"]=Q1_SHA
-        docs=[json.loads(line) for line in raw.splitlines()]
+        cases=[]
+        if paired:
+            report["corpus_sha256"]=PAIR_HASHES
+            prompt=USER_TASK+" 每轮最多调用一个档案工具；先按交通类别和四号列出该线路文档，再读需要的原文。"
+            for scene,expected in PAIR_HASHES.items():
+                raw=(dest/"paired_transit"/(scene+".jsonl")).read_bytes()
+                if hashlib.sha256(raw).hexdigest()!=expected:
+                    report["reason"]="unexpected paired slice hash"
+                    return
+                cases.append((scene,prompt,[json.loads(line) for line in raw.splitlines()]))
+        else:
+            raw=(dest/"corpus.jsonl").read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=Q1_SHA:
+                report["reason"]="unexpected corpus hash"
+                return
+            report["corpus_sha256"]=Q1_SHA
+            docs=[json.loads(line) for line in raw.splitlines()]
+            cases=[("historical",LOCAL,docs),("foreign_district",OUTSIDE,docs)]
+        report["case_order"]=[case[0] for case in cases]
         op=build_opener(NoRedirect())
         def fetch(path,payload=None):
             body=compact(payload).encode() if payload is not None else None
             req=Request(BASE+path,data=body,headers={"Authorization":"Bearer "+key,
                         "Content-Type":"application/json","Accept":"application/json"})
-            with op.open(req,timeout=40) as response:
+            left=deadline-time.monotonic()
+            if left<=0:
+                raise TimeoutError("pair deadline")
+            with op.open(req,timeout=min(55 if paired else 40,left)) as response:
                 raw=response.read(1_048_577)
                 if len(raw)>1_048_576:
                     raise ValueError("response too large")
@@ -66,7 +93,7 @@ def main():
             report["reason"]="documented Hy4 tool model absent from this key"
             return
         def policy(messages,tools):
-            if report["inference_attempts"]>=MAX_POST:
+            if report["inference_attempts"]>=max_post:
                 raise ValueError("hard POST cap")
             if report["inference_attempts"]:
                 time.sleep(3)
@@ -88,10 +115,17 @@ def main():
                 f=calls[0]["function"]
                 return {"name":f["name"],"arguments":json.loads(f["arguments"]),"call_id":calls[0]["id"]}
             return {"answer":m.get("content")}
-        for label,task in (("historical",LOCAL),("foreign_district",OUTSIDE)):
-            outcome=run(policy,docs,task,limit=4)
+        for label,task,docs in cases:
+            trace=[]
+            try:
+                outcome=run(policy,docs,task,limit=6 if paired else 4,trace=trace)
+            except TimeoutError:
+                outcome={"stop":"timeout","trace":trace}
+                if not paired:
+                    report["cases"][label]=outcome
+                    raise
             report["cases"][label]=outcome
-        report["status"]="ran_two_cases"
+        report["status"]="ran_two_cases" if all(x["stop"]=="final" for x in report["cases"].values()) else "incomplete_cases"
     except HTTPError as e:
         report["status"]="stopped_http"
         report["http_status"]=e.code
@@ -100,9 +134,9 @@ def main():
         report["error_type"]=type(e).__name__
     finally:
         dest.mkdir(exist_ok=True)
-        (dest/"amd_archive_pilot.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+        (dest/target).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
         print(compact({k:v for k,v in report.items() if k!="cases"}))
         print(compact({k:{"stop":v["stop"],"tools":[t["name"] for t in v["trace"]]} for k,v in report["cases"].items()}))
 
 if __name__=="__main__":
-    main()
+    main(paired=sys.argv[1:]==["--paired"])
