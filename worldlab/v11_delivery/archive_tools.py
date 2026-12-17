@@ -19,7 +19,7 @@ RULES = (
     "先用 search_archive，传任务指定地区、一个类别和零到四个短关键词，不要传完整问句。"
     "例如问‘四号接驳线末班几点’，传 district=闵行区，category=交通，keywords=[四号,末班]。"
     "可以先只选类别看有哪些资源。关键词全部匹配才返回；仅做字面匹配和公开字段别名映射。"
-    "先筛地区与模拟日期，再按标题命中数、发布日期排序，同一资源只保留排名最高的一个版本，至多返回五条，不搜外网。"
+    "先筛地区与模拟日期，再按标题命中数、发布日期排序，同一类档案只保留排名最高的一个版本（时刻表和运营公告可分别返回），至多返回五条，不搜外网。"
     "结果无关或为空时可换词，例如去掉不确定的词；未找到就报告未知。"
     "用返回的 doc_id 调用 read_archive 读原文，不猜编号。"
     "引用公告必须注明日期；计划时刻、标价和历史记录都不保证实时发车、库存或营业。"
@@ -106,7 +106,7 @@ class ArchiveSession:
         results=[]
         entities=set()
         for _,_,key,d in ranked:
-            rid=d.get("resource_id")
+            rid=d.get("document_series") or d.get("resource_id")
             if rid and rid in entities:
                 continue
             if rid:
