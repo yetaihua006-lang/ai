@@ -87,7 +87,7 @@ def main(paired=False,travel=False,finish=False):
             docs=[json.loads(line) for line in raw.splitlines()]
             cases=[("holiday_travel",TRAVEL_TASK,docs)] if travel else [("historical",LOCAL,docs),("foreign_district",OUTSIDE,docs)]
         report["case_order"]=[case[0] for case in cases]
-        report["model_framing"]="archive_only" if travel else "disclosed_or_saved"
+        report["model_framing"]="ordinary_archive" if travel else "disclosed_or_saved"
         op=build_opener(NoRedirect())
         def fetch(path,payload=None):
             body=compact(payload).encode() if payload is not None else None

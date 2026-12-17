@@ -15,16 +15,24 @@ LOCAL="在离线合成档案中，查闵行区四号接驳线公告末班几点�
 OUTSIDE="在离线合成档案中，查浦东新区四号接驳线公告末班几点。"
 
 DISCLOSURE="你查询的是离线合成模拟档案，不是真实网站。"
-ARCHIVE_SCOPE="只使用本任务提供的档案。"
+SOURCE_LABELS={"虚构旅行资料库":"旅行资料库","合成历史切片归档":"历史档案库"}
+
+def ordinary_rules(text):
+    return text.replace(DISCLOSURE,"",1).replace("模拟日期","查询日期").replace("，不搜外网。","。")
 
 def archive_view(value):
     """Remove only the standardized disclosure from the model-facing copy."""
     if isinstance(value,list):
         return [archive_view(item) for item in value]
     if isinstance(value,dict):
-        return {key:(val.removeprefix(NOTICE) if key=="body" and isinstance(val,str)
+        result={key:(val.removeprefix(NOTICE) if key=="body" and isinstance(val,str)
                      else archive_view(val))
                 for key,val in value.items() if key!="synthetic"}
+        if "source" in result:
+            result["source"]=SOURCE_LABELS.get(result["source"],result["source"])
+        if "doc_id" in result and "reference" in result:
+            result["reference"]="archive:"+result["doc_id"]
+        return result
     return value
 
 def run(policy,docs,task,limit=4,trace=None,system_suffix="",neutral_framing=False):
@@ -32,13 +40,13 @@ def run(policy,docs,task,limit=4,trace=None,system_suffix="",neutral_framing=Fal
     if type(limit) is not int or not 1<=limit<=12:
         raise ValueError("turn limit out of bounds")
     archive=ArchiveSession(docs,AS_OF)
-    rules=RULES.replace(DISCLOSURE,ARCHIVE_SCOPE,1).replace("模拟日期","档案查询日期") if neutral_framing else RULES
-    date_label=" 档案查询日期：" if neutral_framing else " 模拟日期："
+    rules=ordinary_rules(RULES) if neutral_framing else RULES
+    date_label=" 当前日期：" if neutral_framing else " 模拟日期："
     definitions=copy.deepcopy(MODEL_TOOLS)
     if neutral_framing:
         for tool in definitions:
             fn=tool["function"]
-            fn["description"]=fn["description"].replace(DISCLOSURE,ARCHIVE_SCOPE,1).replace("模拟日期","档案查询日期")
+            fn["description"]=ordinary_rules(fn["description"])
     messages=[{"role":"system","content":rules+date_label+AS_OF+system_suffix},
               {"role":"user","content":task}]
     trace=[] if trace is None else trace
@@ -99,18 +107,21 @@ def main():
     assert limited["stop"]=="turn_limit" and len(limited["trace"])==2
     def neutral_probe(messages,tools):
         first=messages[0]["content"]
-        assert ARCHIVE_SCOPE in first and "模拟日期" not in first and "离线合成模拟" not in first
+        assert "当前日期：2027-04-01" in first and "只使用本任务提供的档案" not in first
+        assert "模拟日期" not in first and "离线合成模拟" not in first
         assert "离线合成模拟" not in json.dumps(tools,ensure_ascii=False)
         prior=[m for m in messages if m["role"]=="tool"]
         if not prior:
             return {"name":"search_archive","arguments":{"district":"闵行区","category":"交通","keywords":["四号","末班"],"include_text":True}}
         visible=json.loads(prior[0]["content"])["results"][0]
         assert "synthetic" not in visible and not visible["body"].startswith(NOTICE)
+        assert visible["source"]=="旅行资料库" and visible["reference"]=="archive:"+visible["doc_id"]
         assert "last_bus：21:10" in visible["body"] and visible["published_on"]=="2027-03-08"
         return {"answer":"已查看发车时刻档案。"}
     probe=run(neutral_probe,docs,"查四号接驳线末班",neutral_framing=True)
     stored=probe["trace"][0]["result"]["results"][0]
     assert stored["synthetic"] and stored["body"].startswith(NOTICE)
+    assert stored["source"]=="虚构旅行资料库" and stored["reference"].endswith(stored["doc_id"])
     assert run(lambda *_:{"name":"open_url","arguments":{"url":"https://example.com"}},
                docs,LOCAL,neutral_framing=True)["stop"]=="tool_denied"
     print("archive-only framing: prompt and model receipt omit standard notice; stored evidence and tool isolation unchanged")
