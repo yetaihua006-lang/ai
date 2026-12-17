@@ -1,0 +1,38 @@
+name: WorldLab DeepSeek 1214 exact version inquiry
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-may-ds1214-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: worldlab-amd-archive-once
+  cancel-in-progress: false
+jobs:
+  travel:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): try only verified DeepSeek 1214 for the May inquiry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Freeze and verify Q1 evidence
+        run: |
+          python worldlab/v11_delivery/plan.py
+          python worldlab/v11_delivery/prepare.py
+          python worldlab/v11_delivery/deliver.py
+          python worldlab/v11_delivery/archive_tools.py
+          python worldlab/v11_delivery/pilot_run.py
+      - name: Check exact DeepSeek version then run if available
+        env:
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+        run: python worldlab/v11_delivery/amd_archive_once.py --travel-ds1214
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-may-ds1214-report
+          path: worldlab/v11_delivery/delivery/amd_ds1214_inquiry.json
+          if-no-files-found: error

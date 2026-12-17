@@ -15,6 +15,8 @@ from paired_transit import USER_TASK
 ROOT=Path(__file__).resolve().parent
 BASE="https://developer.amd.com.cn/radeon/api/v1"
 MODEL="Hy4-flash"
+DS1214="DeepSeek-V4.1-Flash-1214"
+DS_RUN="experiment(worldlab): try only verified DeepSeek 1214 for the May inquiry"
 MAX_POST=8
 EXPECTED_RUN="experiment(worldlab): run bounded AMD archive pilot once"
 PAIR_RUN="experiment(worldlab): run one matched transit pair"
@@ -38,13 +40,16 @@ class NoRedirect(HTTPRedirectHandler):
 def compact(x):
     return json.dumps(x,ensure_ascii=False,separators=(",",":"))
 
-def main(paired=False,travel=False,finish=False):
+def main(paired=False,travel=False,finish=False,ds1214=False):
     dest=ROOT/"delivery"
-    expected_run=FINISH_RUN if finish else TRAVEL_RUN if travel else PAIR_RUN if paired else EXPECTED_RUN
+    if ds1214:
+        travel=True
+    model=DS1214 if ds1214 else MODEL
+    expected_run=DS_RUN if ds1214 else FINISH_RUN if finish else TRAVEL_RUN if travel else PAIR_RUN if paired else EXPECTED_RUN
     max_post=1 if finish else 12 if paired or travel else MAX_POST
-    target="amd_travel_finish.json" if finish else "amd_travel_inquiry.json" if travel else "amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
+    target="amd_ds1214_inquiry.json" if ds1214 else "amd_travel_finish.json" if finish else "amd_travel_inquiry.json" if travel else "amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
     deadline=time.monotonic()+(900 if travel else 600 if paired or finish else 180)
-    report={"endpoint":"AMD Token Factory","model":MODEL,"synthetic":True,"inference_attempts":0,
+    report={"endpoint":"AMD Token Factory","model":model,"synthetic":True,"inference_attempts":0,
             "inference_responses":0,"status":"blocked","usage":[],"cases":{}}
     try:
         contract=json.loads((ROOT/"contract.json").read_text())
@@ -123,7 +128,17 @@ def main(paired=False,travel=False,finish=False):
         report["points_remaining_before"]=remaining
         models=metadata("/models","list_models").get("data",[])
         ids={x.get("id") for x in models if isinstance(x,dict) and isinstance(x.get("id"),str)}
-        if MODEL not in ids:
+        if ds1214:
+            exact=[m["id"] for m in models if isinstance(m,dict) and
+                   isinstance(m.get("id"),str) and m["id"].casefold()==DS1214.casefold()]
+            if not exact:
+                report["visible_deepseek_model_ids"]=sorted(
+                    x for x in ids if x.lower().startswith("deepseek") and len(x)<=70)
+                report["reason"]="exact DeepSeek 1214 model ID is absent; no alias substituted"
+                return
+            model=exact[0]
+            report["model"]=model
+        elif model not in ids:
             report["reason"]="documented Hy4 tool model absent from this key"
             return
         def policy(messages,tools):
@@ -131,7 +146,7 @@ def main(paired=False,travel=False,finish=False):
                 raise ValueError("hard POST cap")
             if report["inference_attempts"]:
                 time.sleep(3)
-            body={"model":MODEL,"messages":messages,"tools":tools,"tool_choice":"auto",
+            body={"model":model,"messages":messages,"tools":tools,"tool_choice":"auto",
                   "reasoning_effort":"none","max_tokens":1600 if travel else 512,"temperature":0.2}
             if not tools:
                 body.pop("tools")
@@ -203,4 +218,4 @@ def main(paired=False,travel=False,finish=False):
         print(compact({k:{"stop":v["stop"],"tools":[t["name"] for t in v["trace"]]} for k,v in report["cases"].items()}))
 
 if __name__=="__main__":
-    main(paired=sys.argv[1:]==["--paired"],travel=sys.argv[1:]==["--travel"],finish=sys.argv[1:]==["--finish-travel"])
+    main(paired=sys.argv[1:]==["--paired"],travel=sys.argv[1:]==["--travel"],finish=sys.argv[1:]==["--finish-travel"],ds1214=sys.argv[1:]==["--travel-ds1214"])
