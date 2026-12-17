@@ -120,12 +120,17 @@ def main():
     if stale != spec["stale_days_at_trigger"]:
         err("stale days %s != %s" % (stale, spec["stale_days_at_trigger"]))
 
-    # 7. v09 freeze
+    # 7. v09 freeze (line-ending agnostic: manifest hashes were computed on a CRLF
+    # worktree while the git blob is LF; compare raw / LF / CRLF variants)
     manifest = json.load(open(os.path.join(V09, "manifest.json"), encoding="utf-8"))
     for fname, sha in manifest["sha256"].items():
-        now = hashlib.sha256(open(os.path.join(V09, fname), "rb").read()).hexdigest()
-        if now != sha:
-            err("v09 file changed: %s" % fname)
+        raw = open(os.path.join(V09, fname), "rb").read()
+        lf = raw.replace(b"\r\n", b"\n")
+        crlf = lf.replace(b"\n", b"\r\n")
+        variants = {hashlib.sha256(x).hexdigest() for x in (raw, lf, crlf)}
+        if sha not in variants:
+            err("v09 file changed: %s (now %s, manifest %s)" % (
+                fname, hashlib.sha256(raw).hexdigest()[:12], sha[:12]))
 
     # derived sanity
     by_id = {f["fact_id"]: f for f in facts_doc["facts"]}
