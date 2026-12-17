@@ -36,3 +36,6 @@ jobs:
 
       - name: World evolution kernel self-test
         run: python worldlab/worldgen/kernel/evolution.py
+
+      - name: Synthetic theme calibration
+        run: python worldlab/worldgen/themes/minhang_fixture.py
