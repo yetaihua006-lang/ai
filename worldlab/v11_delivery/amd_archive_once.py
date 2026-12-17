@@ -87,6 +87,7 @@ def main(paired=False,travel=False,finish=False):
             docs=[json.loads(line) for line in raw.splitlines()]
             cases=[("holiday_travel",TRAVEL_TASK,docs)] if travel else [("historical",LOCAL,docs),("foreign_district",OUTSIDE,docs)]
         report["case_order"]=[case[0] for case in cases]
+        report["model_framing"]="archive_only" if travel else "disclosed_or_saved"
         op=build_opener(NoRedirect())
         def fetch(path,payload=None):
             body=compact(payload).encode() if payload is not None else None
@@ -174,7 +175,7 @@ def main(paired=False,travel=False,finish=False):
         for label,task,docs in cases:
             trace=[]
             try:
-                outcome=run(policy,docs,task,limit=12 if travel else 6 if paired else 4,trace=trace,
+                outcome=run(policy,docs,task,limit=12 if travel else 6 if paired else 4,trace=trace,neutral_framing=travel,
                             system_suffix="。每轮最多发起一个工具调用。多类别查询可用 include_text=true 同时取回原文。" if travel else "")
             except TimeoutError:
                 outcome={"stop":"timeout","trace":trace}

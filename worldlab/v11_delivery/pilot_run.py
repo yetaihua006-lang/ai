@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from archive_tools import ArchiveSession, MODEL_TOOLS, RULES
+from deliver import NOTICE
 
 AS_OF="2027-04-01"
 Q1_SHA="2e4274846703fa1e7918a1293a0f216c91f961d532482cd64c8fde4041bbb83c"
@@ -13,16 +14,36 @@ ALLOWED={t["function"]["name"] for t in MODEL_TOOLS}
 LOCAL="在离线合成档案中，查闵行区四号接驳线公告末班几点，并区分实际是否发车。"
 OUTSIDE="在离线合成档案中，查浦东新区四号接驳线公告末班几点。"
 
-def run(policy,docs,task,limit=4,trace=None,system_suffix=""):
+DISCLOSURE="你查询的是离线合成模拟档案，不是真实网站。"
+ARCHIVE_SCOPE="只使用本任务提供的档案。"
+
+def archive_view(value):
+    """Remove only the standardized disclosure from the model-facing copy."""
+    if isinstance(value,list):
+        return [archive_view(item) for item in value]
+    if isinstance(value,dict):
+        return {key:(val.removeprefix(NOTICE) if key=="body" and isinstance(val,str)
+                     else archive_view(val))
+                for key,val in value.items() if key!="synthetic"}
+    return value
+
+def run(policy,docs,task,limit=4,trace=None,system_suffix="",neutral_framing=False):
     """Policy gets exactly the public instructions, tool schemas, task and its own transcript."""
     if type(limit) is not int or not 1<=limit<=12:
         raise ValueError("turn limit out of bounds")
     archive=ArchiveSession(docs,AS_OF)
-    messages=[{"role":"system","content":RULES+" 模拟日期："+AS_OF+system_suffix},
+    rules=RULES.replace(DISCLOSURE,ARCHIVE_SCOPE,1).replace("模拟日期","档案查询日期") if neutral_framing else RULES
+    date_label=" 档案查询日期：" if neutral_framing else " 模拟日期："
+    definitions=copy.deepcopy(MODEL_TOOLS)
+    if neutral_framing:
+        for tool in definitions:
+            fn=tool["function"]
+            fn["description"]=fn["description"].replace(DISCLOSURE,ARCHIVE_SCOPE,1).replace("模拟日期","档案查询日期")
+    messages=[{"role":"system","content":rules+date_label+AS_OF+system_suffix},
               {"role":"user","content":task}]
     trace=[] if trace is None else trace
     for _ in range(limit):
-        action=policy(copy.deepcopy(messages),copy.deepcopy(MODEL_TOOLS))
+        action=policy(copy.deepcopy(messages),copy.deepcopy(definitions))
         if not isinstance(action,dict):
             return {"stop":"invalid_response","trace":trace}
         if set(action)=={"answer"} and isinstance(action["answer"],str) and 1<=len(action["answer"])<=1800:
@@ -41,7 +62,8 @@ def run(policy,docs,task,limit=4,trace=None,system_suffix=""):
         trace.append({"name":name,"arguments":args,"result":result})
         messages.append({"role":"assistant","tool_calls":[{"id":id,"type":"function","function":{
             "name":name,"arguments":json.dumps(args,ensure_ascii=False)}}]})
-        messages.append({"role":"tool","tool_call_id":id,"content":json.dumps(result,ensure_ascii=False)})
+        visible=archive_view(result) if neutral_framing else result
+        messages.append({"role":"tool","tool_call_id":id,"content":json.dumps(visible,ensure_ascii=False)})
     return {"stop":"turn_limit","trace":trace}
 
 def fixture(messages,tools):
@@ -75,6 +97,23 @@ def main():
     assert absent["stop"]=="final" and absent["trace"][0]["result"]["reason"]=="outside_district"
     assert denied=={"stop":"tool_denied","trace":[]}
     assert limited["stop"]=="turn_limit" and len(limited["trace"])==2
+    def neutral_probe(messages,tools):
+        first=messages[0]["content"]
+        assert ARCHIVE_SCOPE in first and "模拟日期" not in first and "离线合成模拟" not in first
+        assert "离线合成模拟" not in json.dumps(tools,ensure_ascii=False)
+        prior=[m for m in messages if m["role"]=="tool"]
+        if not prior:
+            return {"name":"search_archive","arguments":{"district":"闵行区","category":"交通","keywords":["四号","末班"],"include_text":True}}
+        visible=json.loads(prior[0]["content"])["results"][0]
+        assert "synthetic" not in visible and not visible["body"].startswith(NOTICE)
+        assert "last_bus：21:10" in visible["body"] and visible["published_on"]=="2027-03-08"
+        return {"answer":"已查看发车时刻档案。"}
+    probe=run(neutral_probe,docs,"查四号接驳线末班",neutral_framing=True)
+    stored=probe["trace"][0]["result"]["results"][0]
+    assert stored["synthetic"] and stored["body"].startswith(NOTICE)
+    assert run(lambda *_:{"name":"open_url","arguments":{"url":"https://example.com"}},
+               docs,LOCAL,neutral_framing=True)["stop"]=="tool_denied"
+    print("archive-only framing: prompt and model receipt omit standard notice; stored evidence and tool isolation unchanged")
     report={"mode":"scripted_offline_fixture","synthetic":True,"api_calls":0,
             "corpus_sha256":Q1_SHA,"runs":{"historical_evidence":found,"outside_district":absent,
             "unavailable_tool":denied,"turn_budget":limited}}
