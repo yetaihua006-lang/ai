@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from archive_tools import ArchiveSession, MODEL_TOOLS, RULES
@@ -26,15 +27,17 @@ def run(policy,docs,task,limit=4):
             return {"stop":"invalid_response","trace":trace}
         if set(action)=={"answer"} and isinstance(action["answer"],str) and 1<=len(action["answer"])<=1800:
             return {"stop":"final","answer":action["answer"],"trace":trace}
-        if set(action)!={"name","arguments"} or not isinstance(action["name"],str):
+        if set(action) not in ({"name","arguments"},{"name","arguments","call_id"}) or not isinstance(action["name"],str):
             return {"stop":"invalid_response","trace":trace}
         name,args=action["name"],action["arguments"]
         if name not in ALLOWED:
             return {"stop":"tool_denied","trace":trace}
         if not isinstance(args,dict) or len(json.dumps(args,ensure_ascii=False))>1024:
             return {"stop":"invalid_arguments","trace":trace}
+        id=action.get("call_id","archive-"+str(len(trace)+1))
+        if not isinstance(id,str) or re.fullmatch(r"[a-zA-Z0-9_-]{1,128}",id) is None:
+            return {"stop":"invalid_call_id","trace":trace}
         result=archive.call(name,args)
-        id="archive-"+str(len(trace)+1)
         trace.append({"name":name,"arguments":args,"result":result})
         messages.append({"role":"assistant","tool_calls":[{"id":id,"type":"function","function":{
             "name":name,"arguments":json.dumps(args,ensure_ascii=False)}}]})

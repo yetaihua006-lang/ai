@@ -1,0 +1,35 @@
+name: WorldLab bounded AMD pilot
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-amd-archive-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: worldlab-amd-archive-once
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): run bounded AMD archive pilot once'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild frozen inputs
+        run: |
+          python worldlab/v11_delivery/plan.py
+          python worldlab/v11_delivery/prepare.py
+          python worldlab/v11_delivery/deliver.py
+      - name: Two case pilot on official free Token Factory
+        env:
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+        run: python worldlab/v11_delivery/amd_archive_once.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-amd-archive-pilot
+          path: worldlab/v11_delivery/delivery/amd_archive_pilot.json
+          if-no-files-found: error
