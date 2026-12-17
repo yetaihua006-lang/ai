@@ -26,7 +26,7 @@ jobs:
           python worldlab/v11_delivery/deliver.py
           python worldlab/v11_delivery/archive_tools.py
           python worldlab/v11_delivery/pilot_run.py
-      - name: One full travel inquiry on free Token Factory
+      - name: One full travel inquiry after bounded metadata check
         env:
           AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
           WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}

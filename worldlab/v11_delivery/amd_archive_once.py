@@ -82,19 +82,32 @@ def main(paired=False,travel=False):
             left=deadline-time.monotonic()
             if left<=0:
                 raise TimeoutError("pair deadline")
-            with op.open(req,timeout=min(120 if paired or travel else 40,left)) as response:
+            ceiling=35 if travel and payload is None else (120 if paired or travel else 40)
+            with op.open(req,timeout=min(ceiling,left)) as response:
                 raw=response.read(1_048_577)
                 if len(raw)>1_048_576:
                     raise ValueError("response too large")
                 return json.loads(raw)
-        usage=fetch("/usage")
+        def metadata(path,phase):
+            report["phase"]=phase
+            for attempt in range(1,3 if travel else 2):
+                try:
+                    return fetch(path)
+                except (URLError,TimeoutError) as e:
+                    if isinstance(e,HTTPError) or not travel or attempt>1:
+                        raise
+                    reason=getattr(e,"reason",e)
+                    report.setdefault("metadata_transient_errors",[]).append(
+                        {"phase":phase,"type":type(reason).__name__,"errno":getattr(reason,"errno",None)})
+                    time.sleep(3)
+        usage=metadata("/usage","usage_preflight")
         remaining=usage.get("daily_cost_remaining_usd")
         if (not isinstance(remaining,(int,float)) or isinstance(remaining,bool)
             or not math.isfinite(remaining) or remaining<0.05):
             report["reason"]="daily allowance unavailable or below pilot reserve"
             return
         report["points_remaining_before"]=remaining
-        models=fetch("/models").get("data",[])
+        models=metadata("/models","list_models").get("data",[])
         ids={x.get("id") for x in models if isinstance(x,dict) and isinstance(x.get("id"),str)}
         if MODEL not in ids:
             report["reason"]="documented Hy4 tool model absent from this key"
@@ -108,6 +121,7 @@ def main(paired=False,travel=False):
                   "reasoning_effort":"none","max_tokens":900 if travel else 512,"temperature":0.2}
             if len(compact(body).encode())>(44_000 if travel else 18_000):
                 raise ValueError("input cap")
+            report["phase"]="inference"
             report["inference_attempts"]+=1
             response=fetch("/chat/completions",body)
             report["inference_responses"]+=1
@@ -140,6 +154,8 @@ def main(paired=False,travel=False):
     except (URLError, TimeoutError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
         report["status"]="stopped_error"
         report["error_type"]=type(e).__name__
+        reason=getattr(e,"reason",e)
+        report["transport_detail"]={"type":type(reason).__name__,"errno":getattr(reason,"errno",None)}
     finally:
         dest.mkdir(exist_ok=True)
         (dest/target).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
