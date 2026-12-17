@@ -24,12 +24,13 @@ RULES = (
     "用返回的 doc_id 调用 read_archive 读原文，不猜编号。"
     "引用公告必须注明日期；计划时刻、标价和历史记录都不保证实时发车、库存或营业。"
 )
-SEARCH_DESCRIPTION = RULES + " 可直接搜索的字段短词：" + "、".join(FIELD_TERMS) + "。"
+SEARCH_DESCRIPTION = RULES + " 需直接读档时可传 include_text=true，返回最多两篇原文且仍可按 ID 单独读取。" + " 可直接搜索的字段短词：" + "、".join(FIELD_TERMS) + "。"
 MODEL_TOOLS = [
     {"type":"function","function":{"name":"search_archive","description":SEARCH_DESCRIPTION,
      "parameters":{"type":"object","additionalProperties":False,
                    "properties":{"district":{"type":"string","description":"任务实际询问的地区；不把外地改写为闵行区。"},
                                  "category":{"type":"string","enum":list(PUBLIC_CATEGORIES)},
+                                 "include_text":{"type":"boolean","description":"同时返回原文，最多两篇。适合准备多类别简报。"},
                                  "keywords":{"type":"array","maxItems":4,"items":{"type":"string","minLength":1,"maxLength":24}}},
                    "required":["district","category","keywords"]}}},
     {"type":"function","function":{"name":"read_archive","description":"用本轮 search_archive 返回的 doc_id 读取档案原文、发布日期及有效期。无法确认实时状态。",
@@ -61,7 +62,7 @@ class ArchiveSession:
     def call(self,name,args):
         if not isinstance(args,dict):
             return {"status":"invalid_arguments"}
-        if name=="search_archive" and set(args)=={"district","category","keywords"}:
+        if name=="search_archive" and {"district","category","keywords"}<=set(args)<={"district","category","keywords","include_text"}:
             return self._search(**args)
         if name=="read_archive" and set(args)=={"doc_id"} and isinstance(args["doc_id"],str):
             key=args["doc_id"]
@@ -71,8 +72,8 @@ class ArchiveSession:
             return {"status":"not_found","reason":"use_doc_id_from_search"}
         return {"status":"invalid_arguments"}
 
-    def _search(self,district,category,keywords):
-        if not isinstance(district,str) or category not in PUBLIC_CATEGORIES or not isinstance(keywords,list):
+    def _search(self,district,category,keywords,include_text=False):
+        if not isinstance(district,str) or category not in PUBLIC_CATEGORIES or not isinstance(keywords,list) or type(include_text) is not bool:
             return {"status":"invalid_arguments"}
         if len(keywords)>4 or any(not isinstance(x,str) or not 1<=len(norm(x))<=24 for x in keywords):
             return {"status":"invalid_arguments"}
@@ -111,9 +112,12 @@ class ArchiveSession:
                 continue
             if rid:
                 entities.add(rid)
-            results.append(entry(d))
+            value=entry(d)
+            if include_text:
+                value["body"]=d["body"]
+            results.append(value)
             self.seen.add(key)
-            if len(results)==5:
+            if len(results)==(2 if include_text else 5):
                 break
         return {"status":"ok" if results else "not_found","as_of":self.as_of,"results":results}
 

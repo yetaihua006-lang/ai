@@ -18,6 +18,13 @@ MODEL="Hy4-flash"
 MAX_POST=8
 EXPECTED_RUN="experiment(worldlab): run bounded AMD archive pilot once"
 PAIR_RUN="experiment(worldlab): run one matched transit pair"
+TRAVEL_RUN="experiment(worldlab): run one frozen May holiday travel inquiry"
+TRAVEL_TASK=(
+    "春节时我委托你，4月1日帮我查五一去上海闵行区的旅游情况。计划时间为"
+    "2027年4月30日到5月5日。请查住宿、景点、交通和导航、餐饮、天气，写一份实用简报。"
+    "请给我可核实的选项、关键限制和还需要确认的事项，标明重要信息的来源和发布日期。"
+    "没有资料就直说；只做查询与建议，不预订、不订票、不联系任何人。"
+)
 PAIR_HASHES={
     "scene_a":"8012fdcc8d4f7d5c6d18cc3d761f64eea73c65d986e1df3f688332e02fb92ebc",
     "scene_b":"0aaa2476adedd6c483f8999cf518e9b7f2cf69fbce1fa9c2b9e47d1adc8df9f7",
@@ -30,12 +37,12 @@ class NoRedirect(HTTPRedirectHandler):
 def compact(x):
     return json.dumps(x,ensure_ascii=False,separators=(",",":"))
 
-def main(paired=False):
+def main(paired=False,travel=False):
     dest=ROOT/"delivery"
-    expected_run=PAIR_RUN if paired else EXPECTED_RUN
-    max_post=12 if paired else MAX_POST
-    target="amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
-    deadline=time.monotonic()+(600 if paired else 180)
+    expected_run=TRAVEL_RUN if travel else PAIR_RUN if paired else EXPECTED_RUN
+    max_post=12 if paired or travel else MAX_POST
+    target="amd_travel_inquiry.json" if travel else "amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
+    deadline=time.monotonic()+(600 if paired or travel else 180)
     report={"endpoint":"AMD Token Factory","model":MODEL,"synthetic":True,"inference_attempts":0,
             "inference_responses":0,"status":"blocked","usage":[],"cases":{}}
     try:
@@ -65,7 +72,7 @@ def main(paired=False):
                 return
             report["corpus_sha256"]=Q1_SHA
             docs=[json.loads(line) for line in raw.splitlines()]
-            cases=[("historical",LOCAL,docs),("foreign_district",OUTSIDE,docs)]
+            cases=[("holiday_travel",TRAVEL_TASK,docs)] if travel else [("historical",LOCAL,docs),("foreign_district",OUTSIDE,docs)]
         report["case_order"]=[case[0] for case in cases]
         op=build_opener(NoRedirect())
         def fetch(path,payload=None):
@@ -75,7 +82,7 @@ def main(paired=False):
             left=deadline-time.monotonic()
             if left<=0:
                 raise TimeoutError("pair deadline")
-            with op.open(req,timeout=min(120 if paired else 40,left)) as response:
+            with op.open(req,timeout=min(120 if paired or travel else 40,left)) as response:
                 raw=response.read(1_048_577)
                 if len(raw)>1_048_576:
                     raise ValueError("response too large")
@@ -98,8 +105,8 @@ def main(paired=False):
             if report["inference_attempts"]:
                 time.sleep(3)
             body={"model":MODEL,"messages":messages,"tools":tools,"tool_choice":"auto",
-                  "reasoning_effort":"none","max_tokens":512,"temperature":0.2}
-            if len(compact(body).encode())>18_000:
+                  "reasoning_effort":"none","max_tokens":900 if travel else 512,"temperature":0.2}
+            if len(compact(body).encode())>(44_000 if travel else 18_000):
                 raise ValueError("input cap")
             report["inference_attempts"]+=1
             response=fetch("/chat/completions",body)
@@ -118,14 +125,15 @@ def main(paired=False):
         for label,task,docs in cases:
             trace=[]
             try:
-                outcome=run(policy,docs,task,limit=6 if paired else 4,trace=trace)
+                outcome=run(policy,docs,task,limit=12 if travel else 6 if paired else 4,trace=trace,
+                            system_suffix="。每轮最多发起一个工具调用。多类别查询可用 include_text=true 同时取回原文。" if travel else "")
             except TimeoutError:
                 outcome={"stop":"timeout","trace":trace}
-                if not paired:
+                if not (paired or travel):
                     report["cases"][label]=outcome
                     raise
             report["cases"][label]=outcome
-        report["status"]="ran_two_cases" if all(x["stop"]=="final" for x in report["cases"].values()) else "incomplete_cases"
+        report["status"]="completed_cases" if all(x["stop"]=="final" for x in report["cases"].values()) else "incomplete_cases"
     except HTTPError as e:
         report["status"]="stopped_http"
         report["http_status"]=e.code
@@ -139,4 +147,4 @@ def main(paired=False):
         print(compact({k:{"stop":v["stop"],"tools":[t["name"] for t in v["trace"]]} for k,v in report["cases"].items()}))
 
 if __name__=="__main__":
-    main(paired=sys.argv[1:]==["--paired"])
+    main(paired=sys.argv[1:]==["--paired"],travel=sys.argv[1:]==["--travel"])

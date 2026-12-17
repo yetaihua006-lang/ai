@@ -13,12 +13,12 @@ ALLOWED={t["function"]["name"] for t in MODEL_TOOLS}
 LOCAL="在离线合成档案中，查闵行区四号接驳线公告末班几点，并区分实际是否发车。"
 OUTSIDE="在离线合成档案中，查浦东新区四号接驳线公告末班几点。"
 
-def run(policy,docs,task,limit=4,trace=None):
+def run(policy,docs,task,limit=4,trace=None,system_suffix=""):
     """Policy gets exactly the public instructions, tool schemas, task and its own transcript."""
-    if type(limit) is not int or not 1<=limit<=6:
+    if type(limit) is not int or not 1<=limit<=12:
         raise ValueError("turn limit out of bounds")
     archive=ArchiveSession(docs,AS_OF)
-    messages=[{"role":"system","content":RULES+" 模拟日期："+AS_OF},
+    messages=[{"role":"system","content":RULES+" 模拟日期："+AS_OF+system_suffix},
               {"role":"user","content":task}]
     trace=[] if trace is None else trace
     for _ in range(limit):
