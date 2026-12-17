@@ -35,7 +35,7 @@ def main(paired=False):
     expected_run=PAIR_RUN if paired else EXPECTED_RUN
     max_post=12 if paired else MAX_POST
     target="amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
-    deadline=time.monotonic()+180
+    deadline=time.monotonic()+(600 if paired else 180)
     report={"endpoint":"AMD Token Factory","model":MODEL,"synthetic":True,"inference_attempts":0,
             "inference_responses":0,"status":"blocked","usage":[],"cases":{}}
     try:
@@ -75,7 +75,7 @@ def main(paired=False):
             left=deadline-time.monotonic()
             if left<=0:
                 raise TimeoutError("pair deadline")
-            with op.open(req,timeout=min(55 if paired else 40,left)) as response:
+            with op.open(req,timeout=min(120 if paired else 40,left)) as response:
                 raw=response.read(1_048_577)
                 if len(raw)>1_048_576:
                     raise ValueError("response too large")
