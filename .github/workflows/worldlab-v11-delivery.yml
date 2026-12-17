@@ -19,6 +19,7 @@ jobs:
           python-version: '3.11'
       - run: python worldlab/v11_delivery/plan.py
       - run: python worldlab/v11_delivery/prepare.py
+      - run: python worldlab/v11_delivery/baseline.py
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-plan
@@ -26,3 +27,5 @@ jobs:
             worldlab/v11_delivery/plan.json
             worldlab/v11_delivery/facts.json
             worldlab/v11_delivery/render_specs.json
+            worldlab/v11_delivery/baseline.json
+            worldlab/v11_delivery/audit.json
