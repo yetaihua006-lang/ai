@@ -19,4 +19,13 @@ jobs:
           python-version: '3.11'
       - run: python worldlab/v11_delivery/plan.py
       - run: python worldlab/v11_delivery/prepare.py
-      - name: Render and verify deterministic delivery\n        run: |\n          python worldlab/v11_delivery/deliver.py\n          python worldlab/v11_delivery/deliver.py --out /tmp/worldlab-repeat\n          diff -r worldlab/v11_delivery/delivery /tmp/worldlab-repeat\n      - uses: actions/upload-artifact@v4\n        with:\n          name: worldlab-q1-offline-corpus\n          path: worldlab/v11_delivery/delivery/\n          if-no-files-found: error\n
+      - name: Render and verify deterministic delivery
+        run: |
+          python worldlab/v11_delivery/deliver.py
+          python worldlab/v11_delivery/deliver.py --out /tmp/worldlab-repeat
+          diff -r worldlab/v11_delivery/delivery /tmp/worldlab-repeat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-q1-offline-corpus
+          path: worldlab/v11_delivery/delivery/
+          if-no-files-found: error
