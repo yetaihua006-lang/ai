@@ -54,6 +54,111 @@ PARAPHRASE_QUERIES = {
     "can a machine generated update tell me someone is working the counter": ("staffed_counter", "does not establish that a counter is staffed"),
 }
 
+# V0.8 independent evidence notes: authored from category/field structure only.
+# No new numeric values or unregistered facts; missing data is stated as missing.
+# These three categories intentionally have no development query yet, so a later
+# independently written query set has unseen targets to probe.
+RESERVED_FOR_HOLDOUT = ("trail_conditions", "archive_access", "weather_method")
+
+ADVISORY_CLOSINGS = {
+    "normal": "No disruption is registered; confirm departure times with operators.",
+    "disaster": "Confirm restoration status with rail operators before travel.",
+    "technology": "Confirm timetable status with operators before travel.",
+}
+
+def independent_shared_docs():
+    dates = timeline()
+    return {
+        "ferry_status": (
+            "Ferry operating status and scope", "Harbor Bay Port Authority",
+            "Ferry operating status: no route cancellations, sailing times, or terminal waiting times "
+            "are registered for this scenario. The seven-day outlook describes expected conditions, "
+            "not whether ferries sail.",
+            ["ferry", "weather", "forecast_scope"]),
+        "trail_conditions": (
+            "Coastal trail conditions and closures", "Harbor Bay Parks",
+            "Trail conditions notice: no path closures, maintenance works, or rest-area status are "
+            "registered for the travel date. The outlook gives temperature and precipitation ranges only.",
+            ["park", "weather"]),
+        "archive_access": (
+            "Archive holdings and reading-room scope", "Harbor Bay Library",
+            "Archive access note: catalogued holdings cover municipal documents and historical newspapers. "
+            "Reading-room hours, seat availability, and same-day access are not registered.",
+            ["archive", "library"]),
+        "venue_admission": (
+            "Exhibition admission and opening scope", "Harbor Bay Arts Centre",
+            "Admission note: exhibition listings describe ceramics and landscape photography on display. "
+            "Ticket prices, booking methods, and gallery opening hours are not registered.",
+            ["events", "museum"]),
+        "vendor_scope": (
+            "Market vendor roster and price scope", "Harbor Bay Market Association",
+            "Vendor scope note: this association publishes no stall roster, price list, or daily "
+            "attendance figures for the travel date.",
+            ["market", "food"]),
+        "network_scope": (
+            "Connectivity monitoring scope", "Harbor Bay Network Observatory",
+            "Monitoring scope: the observatory measures network connectivity availability only. "
+            "It does not record visitor numbers, crowd density, or venue staffing.",
+            ["digital", "bulletins"]),
+        "ground_transport": (
+            "Local ground transport information scope", "Harbor Bay Transit",
+            "Ground transport note: no taxi, local bus, or rideshare fares, waiting times, or operating "
+            "rules are registered. Rail notices do not establish road or taxi service levels.",
+            ["transit", "city", "rail", "flights"]),
+        "weather_method": (
+            "Outlook coverage and observation method", "Harbor Bay Weather Centre",
+            "Method note: the outlook covers " + dates["forecast_start"] + " through "
+            + dates["forecast_end"] + " only. It reports temperature ranges and general conditions; "
+            "it is not an hourly forecast or a site-specific station record.",
+            ["weather", "forecast_scope"]),
+    }
+
+def independent_profile_docs(profile, world, as_of):
+    event = world["event"]
+    transit, cause = world["transit"], world["cause"]
+    incident = (f"Incident registry: {event['type']} registered on {event['date']}; "
+                f"recorded effect: {event['effect']}." if event
+                else "Incident registry: no incident is registered as of " + as_of + ".")
+    advisory = (f"Pre-travel verification advisory: registered plan: {transit}; "
+                f"context: {cause}. " + ADVISORY_CLOSINGS[profile])
+    return {
+        "rail_summary": (
+            "Rail service plan summary and confirmation limits", "Harbor Bay Rail",
+            f"Rail summary: published plan is {transit}; registered context is {cause}. "
+            "This summary does not confirm individual departures.",
+            ["rail", "rail_confirmation", "transit", "city"]),
+        "incident_log": (
+            "Incident registry summary", "Harbor Bay Public Information Registry",
+            incident, ["event", "news"] if event else ["news", "city"]),
+        "travel_advisory": (
+            "Pre-travel verification advisory", "Harbor Bay Travel Information Office",
+            advisory, ["city", "transit", "rail_confirmation"]),
+        "operator_counter": (
+            "Operator counter staffing notice", "Harbor Bay Service Operators",
+            f"Operator counter notice: service plan: {transit}; context: {cause}. "
+            "Counter staffing for the travel date is not registered; confirm with the operator.",
+            ["staffed_counter", "city", "transit", "rail"]),
+    }
+
+# Development regression queries for the new notes. Written in the same round as
+# the documents, so they verify search plumbing only, not an unseen holdout.
+INDEPENDENT_QUERIES = {
+    "ferry operating status sailings": ("ferry_status", "no route cancellations"),
+    "exhibition admission ticket prices": ("venue_admission", "Ticket prices"),
+    "market stall roster price list": ("vendor_scope", "stall roster"),
+    "taxi bus rideshare fares waiting times": ("ground_transport", "rideshare"),
+    "connectivity monitoring crowd density": ("network_scope", "crowd density"),
+}
+
+INDEPENDENT_PROFILE_QUERIES = {
+    "rail service plan summary": ("rail_summary", lambda w: w["transit"]),
+    "incident registry summary": (
+        "incident_log",
+        lambda w: w["event"]["effect"] if w["event"] else "no incident is registered"),
+    "pre-travel verification advisory": ("travel_advisory", lambda w: w["transit"]),
+    "operator counter staffing notice": ("operator_counter", lambda w: w["transit"]),
+}
+
 def evidence_notes(as_of, transit):
     dates = timeline()
     assert dates["as_of"] == as_of
@@ -92,6 +197,14 @@ def build():
         ]:
             docs[key] = dict(id=key, title=title, body=body, source="Fictional Harbor Bay public information office", date=facts["as_of"], url=f"https://{key}.harbor-bay.invalid/guide", links=["transit"], synthetic=True)
         for key, title, body, source, links in evidence_notes(facts["as_of"], f["transit"]):
+            docs[key] = dict(id=key, title=title, body=body, source=source,
+                             date=facts["as_of"], url=f"https://{key}.harbor-bay.invalid/guide",
+                             links=links, synthetic=True)
+        for key, (title, source, body, links) in independent_shared_docs().items():
+            docs[key] = dict(id=key, title=title, body=body, source=source,
+                             date=facts["as_of"], url=f"https://{key}.harbor-bay.invalid/guide",
+                             links=links, synthetic=True)
+        for key, (title, source, body, links) in independent_profile_docs(profile, f, facts["as_of"]).items():
             docs[key] = dict(id=key, title=title, body=body, source=source,
                              date=facts["as_of"], url=f"https://{key}.harbor-bay.invalid/guide",
                              links=links, synthetic=True)
@@ -197,6 +310,33 @@ def selftest():
         assert search(docs, "zzznomatch") == []
         assert browse(docs, "https://example.com") is None
     assert worlds["disaster"]["transit"] != worlds["technology"]["transit"]
+    shared_new = independent_shared_docs()
+    targeted = ({v[0] for v in TRAVEL_QUERIES.values()} | {v[0] for v in PARAPHRASE_QUERIES.values()}
+                | {v[0] for v in INDEPENDENT_QUERIES.values()}
+                | {v[0] for v in INDEPENDENT_PROFILE_QUERIES.values()})
+    assert not (set(RESERVED_FOR_HOLDOUT) & targeted)
+    assert set(RESERVED_FOR_HOLDOUT) <= set(shared_new)
+    assert all(worlds[p][k] == worlds["normal"][k] for k in shared_new for p in worlds)
+    independent_checks = 0
+    for profile, docs in worlds.items():
+        world = registered["worlds"][profile]
+        queries = dict(INDEPENDENT_QUERIES)
+        queries.update({q: (doc, fragment(world))
+                        for q, (doc, fragment) in INDEPENDENT_PROFILE_QUERIES.items()})
+        for query, (expected, fragment) in queries.items():
+            hits = search(docs, query)
+            assert hits and hits[0]["id"] == expected, (profile, query, hits[:3])
+            evidence = browse(docs, hits[0]["url"])
+            assert evidence == docs[expected] and fragment in evidence["body"]
+            independent_checks += 1
+        for key in ("rail_summary", "travel_advisory", "operator_counter"):
+            body = docs[key]["body"]
+            assert world["transit"] in body and world["cause"] in body
+            for other_world in registered["worlds"].values():
+                if other_world["transit"] != world["transit"]:
+                    assert other_world["transit"] not in body
+    print(f"V0.8 independent evidence: {independent_checks}/{independent_checks} top-1 routes and browsed evidence checks passed")
+    print("V0.8 reserved categories without development queries:", ", ".join(RESERVED_FOR_HOLDOUT))
     print("V0.8 travel evidence: 18/18 top-1 routes and browsed evidence checks passed")
     print("V0.8 paraphrase evidence: 9/9 top-1 routes and browsed evidence checks passed")
     print("V0.8 unique bodies:", len({doc["body"] for docs in worlds.values() for doc in docs.values()}))
