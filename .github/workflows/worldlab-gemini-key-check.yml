@@ -1,0 +1,42 @@
+name: WorldLab Gemini key read-only check
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-gemini-key-check.yml']
+permissions:
+  contents: read
+jobs:
+  list-models:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'test(worldlab): verify newly connected Gemini key without inference'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check configured Gemini key with Google models list
+        env:
+          GEMINI_API_KEY: ${{ secrets.Gemini }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.error, urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  return None
+          key=os.environ.get("GEMINI_API_KEY","").strip()
+          report={"inference_calls":0,"billing_tier":"not_verified"}
+          if not key:
+              print(json.dumps(dict(report,status="secret_missing_or_not_accessible")))
+              raise SystemExit(0)
+          endpoint="https://generativelanguage.googleapis.com/v1beta/models?pageSize=100"
+          request=urllib.request.Request(endpoint,headers={"x-goog-api-key":key,"Accept":"application/json"})
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(request,timeout=25) as response:
+                  data=json.loads(response.read(1_048_576))
+              names=sorted(m["name"].removeprefix("models/") for m in data.get("models",[])
+                           if isinstance(m,dict) and re.fullmatch(r"models/gemini-[a-z0-9.-]{1,100}",m.get("name",""))
+                           and "generateContent" in m.get("supportedGenerationMethods",[]))
+              print(json.dumps(dict(report,status="listed",gemini_generation_models=names,next_page=bool(data.get("nextPageToken")))))
+          except urllib.error.HTTPError as exc:
+              print(json.dumps(dict(report,status="http_error",http_status=exc.code)))
+          except (urllib.error.URLError,TimeoutError,ValueError,TypeError) as exc:
+              print(json.dumps(dict(report,status="transport_or_parse_error",error_type=type(exc).__name__)))
+          PY
