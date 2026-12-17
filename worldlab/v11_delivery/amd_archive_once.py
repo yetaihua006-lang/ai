@@ -43,7 +43,7 @@ def main(paired=False,travel=False,finish=False):
     expected_run=FINISH_RUN if finish else TRAVEL_RUN if travel else PAIR_RUN if paired else EXPECTED_RUN
     max_post=1 if finish else 12 if paired or travel else MAX_POST
     target="amd_travel_finish.json" if finish else "amd_travel_inquiry.json" if travel else "amd_paired_pilot.json" if paired else "amd_archive_pilot.json"
-    deadline=time.monotonic()+(600 if paired or travel or finish else 180)
+    deadline=time.monotonic()+(900 if travel else 600 if paired or finish else 180)
     report={"endpoint":"AMD Token Factory","model":MODEL,"synthetic":True,"inference_attempts":0,
             "inference_responses":0,"status":"blocked","usage":[],"cases":{}}
     try:
@@ -96,7 +96,7 @@ def main(paired=False,travel=False,finish=False):
             left=deadline-time.monotonic()
             if left<=0:
                 raise TimeoutError("pair deadline")
-            ceiling=35 if (travel or finish) and payload is None else (120 if paired or travel or finish else 40)
+            ceiling=35 if (travel or finish) and payload is None else (180 if travel else 120 if paired or finish else 40)
             with op.open(req,timeout=min(ceiling,left)) as response:
                 raw=response.read(1_048_577)
                 if len(raw)>1_048_576:
@@ -132,7 +132,7 @@ def main(paired=False,travel=False,finish=False):
             if report["inference_attempts"]:
                 time.sleep(3)
             body={"model":MODEL,"messages":messages,"tools":tools,"tool_choice":"auto",
-                  "reasoning_effort":"none","max_tokens":900 if travel else 512,"temperature":0.2}
+                  "reasoning_effort":"none","max_tokens":1600 if travel else 512,"temperature":0.2}
             if not tools:
                 body.pop("tools")
                 body.pop("tool_choice")
@@ -148,6 +148,8 @@ def main(paired=False,travel=False,finish=False):
             report["usage"].append({k:usage[k] for k in ("prompt_tokens","completion_tokens","total_tokens")
                                      if type(usage.get(k)) is int})
             choice=response["choices"][0]
+            if travel:
+                report.setdefault("finish_reasons",[]).append(choice.get("finish_reason"))
             if finish:
                 report["finish_reason"]=choice.get("finish_reason")
             m=choice["message"]
@@ -175,13 +177,15 @@ def main(paired=False,travel=False,finish=False):
         for label,task,docs in cases:
             trace=[]
             try:
-                outcome=run(policy,docs,task,limit=12 if travel else 6 if paired else 4,trace=trace,neutral_framing=travel,
+                outcome=run(policy,docs,task,limit=12 if travel else 6 if paired else 4,trace=trace,neutral_framing=travel,answer_limit=3000 if travel else 1800,
                             system_suffix="。每轮最多发起一个工具调用。多类别查询可用 include_text=true 同时取回原文。" if travel else "")
             except TimeoutError:
                 outcome={"stop":"timeout","trace":trace}
                 if not (paired or travel):
                     report["cases"][label]=outcome
                     raise
+            if travel and outcome["stop"]=="final" and (report.get("finish_reasons") or [None])[-1]=="length":
+                outcome["stop"]="output_limit"
             report["cases"][label]=outcome
         report["status"]="completed_cases" if all(x["stop"]=="final" for x in report["cases"].values()) else "incomplete_cases"
     except HTTPError as e:

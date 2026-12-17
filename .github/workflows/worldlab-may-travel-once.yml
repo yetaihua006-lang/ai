@@ -13,7 +13,7 @@ jobs:
     if: >-
       github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): run one frozen May holiday travel inquiry'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 17
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

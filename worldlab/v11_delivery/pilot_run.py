@@ -35,7 +35,7 @@ def archive_view(value):
         return result
     return value
 
-def run(policy,docs,task,limit=4,trace=None,system_suffix="",neutral_framing=False):
+def run(policy,docs,task,limit=4,trace=None,system_suffix="",neutral_framing=False,answer_limit=1800):
     """Policy gets exactly the public instructions, tool schemas, task and its own transcript."""
     if type(limit) is not int or not 1<=limit<=12:
         raise ValueError("turn limit out of bounds")
@@ -54,7 +54,7 @@ def run(policy,docs,task,limit=4,trace=None,system_suffix="",neutral_framing=Fal
         action=policy(copy.deepcopy(messages),copy.deepcopy(definitions))
         if not isinstance(action,dict):
             return {"stop":"invalid_response","trace":trace}
-        if set(action)=={"answer"} and isinstance(action["answer"],str) and 1<=len(action["answer"])<=1800:
+        if set(action)=={"answer"} and isinstance(action["answer"],str) and 1<=len(action["answer"])<=answer_limit:
             return {"stop":"final","answer":action["answer"],"trace":trace}
         if set(action) not in ({"name","arguments"},{"name","arguments","call_id"}) or not isinstance(action["name"],str):
             return {"stop":"invalid_response","trace":trace}
