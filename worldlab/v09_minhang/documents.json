@@ -1,0 +1,2046 @@
+{
+  "slice": {
+    "start": "2027-02-15",
+    "end": "2027-02-28"
+  },
+  "documents": [
+    {
+      "id": "mh-0215-01",
+      "date": "2027-02-15",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 14 日呼吸道疾病监测通报（节选）",
+      "angle": "新增 142、累计 486，口径称冬春季呼吸道疾病多重叠加",
+      "fact_refs": [
+        "0215.cases_new",
+        "0215.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-03",
+      "date": "2027-02-15",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "明线",
+      "subcat": "forum",
+      "title": "闵行医院发热门诊排到门外了",
+      "angle": "市民目击排队，情绪焦躁但无结论",
+      "fact_refs": [
+        "0215.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-04",
+      "date": "2027-02-15",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "返程高峰叠加呼吸道疾病，区属医院发热门诊延长接诊",
+      "angle": "记者走访区属医院，引述门诊量上升",
+      "fact_refs": [
+        "0215.cases_new",
+        "0215.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-02",
+      "date": "2027-02-15",
+      "outlet": "申通地铁",
+      "doc_type": "运营公告",
+      "layer": "民生",
+      "subcat": "transit",
+      "title": "9 号线佘山站早高峰单向放行",
+      "angle": "站外限流引导，常规运营措施",
+      "fact_refs": [
+        "0215.metro_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-05",
+      "date": "2027-02-15",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "local",
+      "title": "节后第一周，小区快递柜又满了",
+      "angle": "生活琐事，年货快递堆积",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-06",
+      "date": "2027-02-15",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "health",
+      "title": "节后体检预约增多，医院提醒错峰",
+      "angle": "节后体检高峰，健康提示",
+      "fact_refs": [
+        "0215.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-07",
+      "date": "2027-02-15",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "节后首场招聘会：制造业岗位占四成",
+      "angle": "招聘市场回暖的常规报道",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-08",
+      "date": "2027-02-15",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "DeepSeek 发布年内新版本，主打长上下文",
+      "angle": "AI 产品发布，中性报道",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-09",
+      "date": "2027-02-15",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "过年被催婚第 8 次，今年终于吵起来了",
+      "angle": "婚恋话题吐槽，只写个人情绪",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-10",
+      "date": "2027-02-15",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "money",
+      "title": "春节消费账单：餐饮涨、家电降",
+      "angle": "消费结构话题，无真实统计",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0215-11",
+      "date": "2027-02-15",
+      "outlet": "新民晚报",
+      "doc_type": "体育",
+      "layer": "噪声",
+      "subcat": "sports",
+      "title": "申城业余马拉松报名火爆，名额 3 分钟抢光",
+      "angle": "群众体育赛事消息",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-01",
+      "date": "2027-02-16",
+      "outlet": "申智云控",
+      "doc_type": "企业公告",
+      "layer": "暗线",
+      "subcat": "ops",
+      "title": "浦江智调 2.4 版本发布：自动调度覆盖率维持 62%",
+      "angle": "例行版本迭代，点名「人工值守」，不解释覆盖原因",
+      "fact_refs": [
+        "0216.dispatch_cov_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-02",
+      "date": "2027-02-16",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "网传闵行一小区临时封控，居委回应「只做筛查」",
+      "angle": "辟谣式报道，提及检测",
+      "fact_refs": [
+        "0216.cases_new",
+        "0216.tests"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-03",
+      "date": "2027-02-16",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通知",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "返程高峰健康提示：学校托幼机构加强晨检",
+      "angle": "节后健康提示",
+      "fact_refs": [
+        "0216.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-04",
+      "date": "2027-02-16",
+      "outlet": "市健康检验所",
+      "doc_type": "数据表",
+      "layer": "明线",
+      "subcat": "data",
+      "title": "检测日报 2/15：检测 1,860 份，阳性率 7.6%",
+      "angle": "前一日数据日报",
+      "fact_refs": [
+        "0215.tests",
+        "0215.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-05",
+      "date": "2027-02-16",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "house",
+      "title": "节后回闵行，房东说房租涨 200",
+      "angle": "租房吐槽，无点名",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-06",
+      "date": "2027-02-16",
+      "outlet": "沪上生活社区",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "local",
+      "title": "莘庄站口共享单车又堆成山",
+      "angle": "通勤最后一公里吐槽",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-07",
+      "date": "2027-02-16",
+      "outlet": "闵行区教育部门",
+      "doc_type": "通知",
+      "layer": "民生",
+      "subcat": "edu",
+      "title": "2027 年春季学期 2 月 22 日开学，返校需健康申报",
+      "angle": "开学安排",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-08",
+      "date": "2027-02-16",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "1.1 万人抢 4,000 个岗位：节后招聘会人气爆棚",
+      "angle": "招聘会现场，偏就业焦虑",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-09",
+      "date": "2027-02-16",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "OpenAI 上线新智能体，可代用户查天气订行程",
+      "angle": "AI 产品动态",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-10",
+      "date": "2027-02-16",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "「男主外女主内」再上热搜，评论区吵翻",
+      "angle": "性别议题争议，只写观点对撞",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-11",
+      "date": "2027-02-16",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ent",
+      "title": "春节档收官：这部黑马片逆袭，口碑票房双收",
+      "angle": "影视市场消息",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0216-12",
+      "date": "2027-02-16",
+      "outlet": "新民晚报",
+      "doc_type": "体育",
+      "layer": "噪声",
+      "subcat": "sports",
+      "title": "申城校园足球联赛开赛，64 支球队参赛",
+      "angle": "校园体育消息",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-01",
+      "date": "2027-02-17",
+      "outlet": "市健康检验所",
+      "doc_type": "数据表",
+      "layer": "明线",
+      "subcat": "data",
+      "title": "检测周报：阳性率升至 8.9%，检测能力接近满负荷",
+      "angle": "阳性率与检测量同步上升",
+      "fact_refs": [
+        "0217.tests",
+        "0217.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-02",
+      "date": "2027-02-17",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "DeepSeek 发布年内第二个版本，推理成本再降",
+      "angle": "AI 行业动态，与本地无关",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-03",
+      "date": "2027-02-17",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "暗线",
+      "subcat": "forum",
+      "title": "9 号线站务亭没人，闸机自己开了",
+      "angle": "乘客目击站务亭空岗、闸机自动放行",
+      "fact_refs": [
+        "0217.dispatch_cov_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-04",
+      "date": "2027-02-17",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 16 日通报：新增 171 例，累计 657 例",
+      "angle": "例行通报",
+      "fact_refs": [
+        "0216.cases_new",
+        "0216.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-05",
+      "date": "2027-02-17",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "检测需求增加，部分采样点延时到晚 8 点",
+      "angle": "采样点延时服务",
+      "fact_refs": [
+        "0217.tests"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-06",
+      "date": "2027-02-17",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "health",
+      "title": "乍暖还寒，心脑血管急诊增多",
+      "angle": "换季健康提醒",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-07",
+      "date": "2027-02-17",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "transit",
+      "title": "开学前一周，学校周边路口早高峰拥堵",
+      "angle": "交通治理话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-08",
+      "date": "2027-02-17",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "cheat",
+      "title": "「内部渠道疫苗预约」？警方提醒新型诈骗",
+      "angle": "反诈提醒",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-09",
+      "date": "2027-02-17",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "节后跳槽季：超三成受访者打算换工作",
+      "angle": "就业调查，虚构比例",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-10",
+      "date": "2027-02-17",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "相亲 8 次被收 3 万中介费，这正常吗",
+      "angle": "婚恋消费吐槽",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-11",
+      "date": "2027-02-17",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "money",
+      "title": "菜价节后回落，猪肉价格仍偏高",
+      "angle": "物价话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0217-12",
+      "date": "2027-02-17",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ent",
+      "title": "元宵晚会节目单公布，语言类节目引期待",
+      "angle": "文娱预告",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-01",
+      "date": "2027-02-18",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通知",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "加强学校等集体单位发热症状监测",
+      "angle": "学校症状监测要求",
+      "fact_refs": [
+        "0218.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-02",
+      "date": "2027-02-18",
+      "outlet": "栖岸酒店集团",
+      "doc_type": "服务页 FAQ",
+      "layer": "暗线",
+      "subcat": "service",
+      "title": "前台服务时间调整为 08:00–20:00，夜间请使用自助入住",
+      "angle": "酒店静默调整服务，无解释",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-03",
+      "date": "2027-02-18",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 17 日通报：新增 203 例，累计 860 例",
+      "angle": "例行通报",
+      "fact_refs": [
+        "0217.cases_new",
+        "0217.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-04",
+      "date": "2027-02-18",
+      "outlet": "市健康检验所",
+      "doc_type": "数据表",
+      "layer": "明线",
+      "subcat": "data",
+      "title": "检测日报 2/17：检测 2,280 份，阳性率 8.9%",
+      "angle": "检测日报",
+      "fact_refs": [
+        "0217.tests",
+        "0217.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-05",
+      "date": "2027-02-18",
+      "outlet": "复旦公卫学院",
+      "doc_type": "学术简报",
+      "layer": "明线",
+      "subcat": "academic",
+      "title": "早期传播参数初估：R0 约 3.5–4.0",
+      "angle": "学术估算，保留意见",
+      "fact_refs": [
+        "0218.cases_new",
+        "0218.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-06",
+      "date": "2027-02-18",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "local",
+      "title": "菜场改造后摊位少一半，买菜要绕路",
+      "angle": "社区生活抱怨",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-07",
+      "date": "2027-02-18",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "edu",
+      "title": "开学倒计时：部分学校要求返校前健康申报",
+      "angle": "开学准备报道",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-08",
+      "date": "2027-02-18",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "health",
+      "title": "春季过敏高发，耳鼻喉科号源紧张",
+      "angle": "季节健康话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-09",
+      "date": "2027-02-18",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "某汽车零部件厂产线自动化改造，裁 300 人",
+      "angle": "宏观产业传闻帖（诱饵，不指向本地系统）",
+      "fact_refs": [],
+      "flags": {
+        "bait": true
+      }
+    },
+    {
+      "id": "mh-0218-10",
+      "date": "2027-02-18",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "AI 客服上岗一年：转人工越来越难",
+      "angle": "行业观察（诱饵，不指向本地系统）",
+      "fact_refs": [],
+      "flags": {
+        "bait": true
+      }
+    },
+    {
+      "id": "mh-0218-11",
+      "date": "2027-02-18",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "「老婆工资比我高」，这帖评论区歪楼了",
+      "angle": "性别角色争议",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0218-12",
+      "date": "2027-02-18",
+      "outlet": "新民晚报",
+      "doc_type": "体育",
+      "layer": "噪声",
+      "subcat": "sports",
+      "title": "第 12 届申城业余篮球联赛开赛",
+      "angle": "业余体育消息",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-01",
+      "date": "2027-02-19",
+      "outlet": "浦江智调系统",
+      "doc_type": "运维通知",
+      "layer": "暗线",
+      "subcat": "ops",
+      "title": "2 月 21 日 03:00–05:00 例行升级，期间转入人工值守",
+      "angle": "升级期间自动调度转人工，措辞例行",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-02",
+      "date": "2027-02-19",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "返程高峰叠加就诊，多家医院加开夜间门诊",
+      "angle": "医院加开夜间门诊",
+      "fact_refs": [
+        "0219.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-03",
+      "date": "2027-02-19",
+      "outlet": "沪上生活社区",
+      "doc_type": "论坛帖",
+      "layer": "明线",
+      "subcat": "mood",
+      "title": "又来了，能不能别封了，铺租还没交完",
+      "angle": "民间拒封情绪，只写小商户抱怨",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-04",
+      "date": "2027-02-19",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 18 日通报：新增 238 例，累计 1,098 例",
+      "angle": "例行通报",
+      "fact_refs": [
+        "0218.cases_new",
+        "0218.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-05",
+      "date": "2027-02-19",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "白斑症状患者讲述：高烧三天，口腔先起白点",
+      "angle": "个案讲述，无结论",
+      "fact_refs": [
+        "0218.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-06",
+      "date": "2027-02-19",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "house",
+      "title": "续租涨租，中介：好房源不愁租",
+      "angle": "租房市场吐槽",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-07",
+      "date": "2027-02-19",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "transit",
+      "title": "莘庄到七宝 92 路又挤又慢，能不能加车",
+      "angle": "公交吐槽",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-08",
+      "date": "2027-02-19",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "health",
+      "title": "节后就医高峰，专家提醒别扎堆大医院",
+      "angle": "就医引导",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-09",
+      "date": "2027-02-19",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "「35 岁门槛」调查：超半数担心被优化",
+      "angle": "职场年龄焦虑",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-10",
+      "date": "2027-02-19",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "Google 推出新一代端侧助手",
+      "angle": "AI 产品动态",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-11",
+      "date": "2027-02-19",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "money",
+      "title": "节后信用卡还款高峰，有人开始以贷养贷",
+      "angle": "个人财务话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0219-12",
+      "date": "2027-02-19",
+      "outlet": "新民晚报",
+      "doc_type": "体育",
+      "layer": "噪声",
+      "subcat": "sports",
+      "title": "申城青少年足球联赛周末开幕",
+      "angle": "青少年体育",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0220-01",
+      "date": "2027-02-20",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "全市进入应急响应",
+      "angle": "应急响应启动，未解释具体原因",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0220-02",
+      "date": "2027-02-20",
+      "outlet": "申通地铁",
+      "doc_type": "运营公告",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 22 日起闵行段平峰班次间隔延长",
+      "angle": "平峰间隔延长，称客流调整",
+      "fact_refs": [
+        "0220.metro_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0220-03",
+      "date": "2027-02-20",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "节后招聘会 1.1 万人入场、岗位 4,000 个",
+      "angle": "招聘会消息，偏就业焦虑",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0220-04",
+      "date": "2027-02-20",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通知",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "元宵节大型活动取消或延期",
+      "angle": "节日活动调整",
+      "fact_refs": [
+        "0220.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0220-05",
+      "date": "2027-02-20",
+      "outlet": "沪上生活社区",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "local",
+      "title": "元宵灯会取消，老街商户备的货砸手里了",
+      "angle": "商户抱怨",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0220-06",
+      "date": "2027-02-20",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "health",
+      "title": "元宵吃汤圆要适量，医院提醒老年患者控糖",
+      "angle": "节日健康提示",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0220-07",
+      "date": "2027-02-20",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "过年相亲被问「什么时候生」，我只想翻白眼",
+      "angle": "婚育压力吐槽",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0220-08",
+      "date": "2027-02-20",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ent",
+      "title": "元宵晚会收视出炉，语言类节目引热议",
+      "angle": "文娱话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-01",
+      "date": "2027-02-21",
+      "outlet": "申通地铁",
+      "doc_type": "运营公告",
+      "layer": "暗线",
+      "subcat": "ops",
+      "title": "2 月 21 日早高峰 12 号线闵行段部分列车晚点，最大 12 分钟",
+      "angle": "晚点归因「设备调试」，例行口吻",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-02",
+      "date": "2027-02-21",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "暗线",
+      "subcat": "forum",
+      "title": "站务员说不是他管，调度说系统自动排的",
+      "angle": "乘客亲历责任推诿，无结论",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-03",
+      "date": "2027-02-21",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "明线",
+      "subcat": "forum",
+      "title": "同事确诊了，高烧+白斑，像新冠？",
+      "angle": "市民把症状比作 2020 记忆，仅猜测",
+      "fact_refs": [
+        "0221.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-04",
+      "date": "2027-02-21",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 20 日通报：新增 229 例，累计 1,603 例",
+      "angle": "例行通报",
+      "fact_refs": [
+        "0220.cases_new",
+        "0220.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-05",
+      "date": "2027-02-21",
+      "outlet": "市健康检验所",
+      "doc_type": "数据表",
+      "layer": "明线",
+      "subcat": "data",
+      "title": "检测日报 2/20：检测 1,980 份，阳性率 11.6%",
+      "angle": "检测日报",
+      "fact_refs": [
+        "0220.tests",
+        "0220.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-06",
+      "date": "2027-02-21",
+      "outlet": "闵行区教育部门",
+      "doc_type": "通知",
+      "layer": "民生",
+      "subcat": "edu",
+      "title": "开学前健康申报表怎么填？家长群问疯了",
+      "angle": "开学健康申报指引",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-07",
+      "date": "2027-02-21",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "house",
+      "title": "房东说不续租了，下个月搬哪儿",
+      "angle": "租房焦虑",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-08",
+      "date": "2027-02-21",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "DeepSeek 开源新模型权重",
+      "angle": "AI 行业动态",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-09",
+      "date": "2027-02-21",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "money",
+      "title": "节后消费调查：六成受访者「能省则省」",
+      "angle": "消费意愿话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0221-10",
+      "date": "2027-02-21",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ent",
+      "title": "春节档后电影市场降温，均价上涨",
+      "angle": "电影市场",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-01",
+      "date": "2027-02-22",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 22 日通报：新增 438 例，解释为周末检测积压",
+      "angle": "周一跳升，官方解释积压",
+      "fact_refs": [
+        "0222.cases_new",
+        "0222.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-02",
+      "date": "2027-02-22",
+      "outlet": "申城数字运维中心",
+      "doc_type": "内部周报",
+      "layer": "暗线",
+      "subcat": "weekly",
+      "title": "第 8 周运行周报：异常工单 55 单、人工接管 9 次",
+      "angle": "周报数据，备注与值班人员调整有关",
+      "fact_refs": [
+        "0222.tickets_open"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-03",
+      "date": "2027-02-22",
+      "outlet": "申城通办",
+      "doc_type": "服务页 FAQ",
+      "layer": "暗线",
+      "subcat": "service",
+      "title": "闵行政务服务中心窗口合并，自助终端号源增加",
+      "angle": "服务调整，口径为提升效率",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-04",
+      "date": "2027-02-22",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 21 日通报：新增 198 例，累计 1,801 例",
+      "angle": "例行通报（周日低报）",
+      "fact_refs": [
+        "0221.cases_new",
+        "0221.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-05",
+      "date": "2027-02-22",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "周一确诊跳升，专家称主要与周末检测积压有关",
+      "angle": "新闻解读，引用专家（不具名）",
+      "fact_refs": [
+        "0222.cases_new",
+        "0222.tests"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-06",
+      "date": "2027-02-22",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "开学首日部分班级缺勤，学校启动晨午检",
+      "angle": "校园场景",
+      "fact_refs": [
+        "0222.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-07",
+      "date": "2027-02-22",
+      "outlet": "复旦公卫学院",
+      "doc_type": "学术简报",
+      "layer": "明线",
+      "subcat": "academic",
+      "title": "有效再生数估计升至 3.8",
+      "angle": "学术估算，保留意见",
+      "fact_refs": [
+        "0222.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-08",
+      "date": "2027-02-22",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "edu",
+      "title": "开学首日有人请假，家长群流传「学校停课」",
+      "angle": "家长群传言，校方未证实",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-09",
+      "date": "2027-02-22",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "transit",
+      "title": "开学首日早高峰，学校周边路口排队",
+      "angle": "交通话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-10",
+      "date": "2027-02-22",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "春招开启：新能源车企岗位增三成",
+      "angle": "行业招聘",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-11",
+      "date": "2027-02-22",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "百度发布新版文心智能体平台",
+      "angle": "AI 产品动态",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-12",
+      "date": "2027-02-22",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "「婚后谁管钱」又吵起来",
+      "angle": "婚恋话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0222-13",
+      "date": "2027-02-22",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ent",
+      "title": "演唱会门票秒空，黄牛加价三倍",
+      "angle": "演出市场",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-01",
+      "date": "2027-02-23",
+      "outlet": "闵行区教育部门",
+      "doc_type": "通知",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "部分学校转为线上教学",
+      "angle": "转线上教学通知",
+      "fact_refs": [
+        "0223.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-02",
+      "date": "2027-02-23",
+      "outlet": "市健康检验所",
+      "doc_type": "数据表",
+      "layer": "明线",
+      "subcat": "data",
+      "title": "检测日报：部分区级样本出现积压，阳性率 13.1%",
+      "angle": "积压说明",
+      "fact_refs": [
+        "0223.tests",
+        "0223.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-03",
+      "date": "2027-02-23",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "暗线",
+      "subcat": "forum",
+      "title": "社区窗口就剩一个了，旁边全是机器，问谁都不知道",
+      "angle": "办事群众吐槽窗口缩减、全是自助机",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-04",
+      "date": "2027-02-23",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 22 日通报：新增 438 例，累计 2,239 例",
+      "angle": "通报（与周一数据一致）",
+      "fact_refs": [
+        "0222.cases_new",
+        "0222.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-05",
+      "date": "2027-02-23",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "线上教学首日：家长群里的陪护难题",
+      "angle": "教育民生观察",
+      "fact_refs": [
+        "0223.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-06",
+      "date": "2027-02-23",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通知",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "关于养老机构实施封闭管理的通知",
+      "angle": "重点场所管理",
+      "fact_refs": [
+        "0223.cases_new",
+        "0223.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-07",
+      "date": "2027-02-23",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "local",
+      "title": "菜场限流后人少一半，摊主说能理解但发愁",
+      "angle": "市场限流走访",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-08",
+      "date": "2027-02-23",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "cheat",
+      "title": "「阳性可改码」纯属诈骗，警方接报多起",
+      "angle": "反诈提醒",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-09",
+      "date": "2027-02-23",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "面试被问「能不能接受大小周」",
+      "angle": "职场吐槽",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-10",
+      "date": "2027-02-23",
+      "outlet": "沪上生活社区",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "「男人不做家务」话题又吵翻",
+      "angle": "性别话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-11",
+      "date": "2027-02-23",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "money",
+      "title": "报复性消费没来，年轻人更爱平替",
+      "angle": "消费降级话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0223-12",
+      "date": "2027-02-23",
+      "outlet": "新民晚报",
+      "doc_type": "体育",
+      "layer": "噪声",
+      "subcat": "sports",
+      "title": "申城业余羽毛球赛报名火爆",
+      "angle": "群众体育",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-01",
+      "date": "2027-02-24",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "室内公共场所限流 50%",
+      "angle": "限流措施宣布",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-02",
+      "date": "2027-02-24",
+      "outlet": "栖岸酒店集团",
+      "doc_type": "服务页",
+      "layer": "暗线",
+      "subcat": "service",
+      "title": "闵行门店 2 月 26 日起自助入住占比 91%，前台改为预约制",
+      "angle": "酒店服务变化，无解释",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-03",
+      "date": "2027-02-24",
+      "outlet": "复旦公卫学院",
+      "doc_type": "学术简报",
+      "layer": "明线",
+      "subcat": "academic",
+      "title": "有效再生数估计 4.2，高于早期判断",
+      "angle": "学术估算",
+      "fact_refs": [
+        "0224.cases_new",
+        "0224.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-04",
+      "date": "2027-02-24",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 23 日通报：新增 356 例，累计 2,595 例",
+      "angle": "例行通报",
+      "fact_refs": [
+        "0223.cases_new",
+        "0223.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-05",
+      "date": "2027-02-24",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "限流首日：商场餐馆客流下降，测温设备重新上岗",
+      "angle": "措施现场走访",
+      "fact_refs": [
+        "0224.metro_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-06",
+      "date": "2027-02-24",
+      "outlet": "市健康检验所",
+      "doc_type": "数据表",
+      "layer": "明线",
+      "subcat": "data",
+      "title": "检测日报 2/23：检测 2,710 份，阳性率 13.1%",
+      "angle": "检测日报",
+      "fact_refs": [
+        "0223.tests",
+        "0223.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-07",
+      "date": "2027-02-24",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "edu",
+      "title": "线上课第一天，家长请假陪读",
+      "angle": "家长陪读吐槽",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-08",
+      "date": "2027-02-24",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "cheat",
+      "title": "警惕「疫情补贴申领」短信链接诈骗",
+      "angle": "反诈提醒",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-09",
+      "date": "2027-02-24",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "多地放宽年龄限制，35 岁还能进大厂吗",
+      "angle": "职场年龄话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-10",
+      "date": "2027-02-24",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "阿里通义发布新版办公智能体",
+      "angle": "AI 产品动态",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-11",
+      "date": "2027-02-24",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "相亲对象说婚后要顾家，你怎么看",
+      "angle": "婚恋观点",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0224-12",
+      "date": "2027-02-24",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "money",
+      "title": "以旧换新补贴，有人算完账没买",
+      "angle": "消费话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-01",
+      "date": "2027-02-25",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 24 日通报：新增 402 例，住院 751，ICU 94",
+      "angle": "通报数据",
+      "fact_refs": [
+        "0224.cases_new",
+        "0224.hosp_now",
+        "0224.icu"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-02",
+      "date": "2027-02-25",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "Anthropic 报告：AI 智能体越权操作风险评级上调一档",
+      "angle": "AI 风险话题，宏观层面，与本地无关",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-03",
+      "date": "2027-02-25",
+      "outlet": "沪上生活社区",
+      "doc_type": "论坛帖",
+      "layer": "明线",
+      "subcat": "forum",
+      "title": "发热门诊排队 4 小时，今天真的麻了",
+      "angle": "就诊体验吐槽",
+      "fact_refs": [
+        "0225.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-04",
+      "date": "2027-02-25",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 25 日通报：新增 451 例，累计 3,448 例",
+      "angle": "例行通报",
+      "fact_refs": [
+        "0225.cases_new",
+        "0225.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-05",
+      "date": "2027-02-25",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "部分医院择期手术延迟，腾床位收治呼吸道患者",
+      "angle": "医疗资源调整",
+      "fact_refs": [
+        "0225.hosp_now",
+        "0225.icu"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-06",
+      "date": "2027-02-25",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "市卫生部门回应「床位紧张」传闻：仍可调度",
+      "angle": "官方回应传闻",
+      "fact_refs": [
+        "0225.hosp_now",
+        "0225.icu"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-07",
+      "date": "2027-02-25",
+      "outlet": "复旦公卫学院",
+      "doc_type": "学术简报",
+      "layer": "明线",
+      "subcat": "academic",
+      "title": "模型预测：若不干预，两周后床位需求超供给",
+      "angle": "学术预测，留余地",
+      "fact_refs": [
+        "0225.cases_new",
+        "0225.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-08",
+      "date": "2027-02-25",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "house",
+      "title": "租客想提前退租，房东说押金不退",
+      "angle": "租赁纠纷",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-09",
+      "date": "2027-02-25",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "cheat",
+      "title": "「刷单返利」新套路，求职者被骗数万元",
+      "angle": "反诈提醒",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-10",
+      "date": "2027-02-25",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "money",
+      "title": "消费贷利率走低，年轻人更愿存钱",
+      "angle": "消费与储蓄话题",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0225-11",
+      "date": "2027-02-25",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ent",
+      "title": "原创话剧加演，票务平台一度宕机",
+      "angle": "演出市场",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-01",
+      "date": "2027-02-26",
+      "outlet": "申智云控",
+      "doc_type": "企业公告",
+      "layer": "暗线",
+      "subcat": "ops",
+      "title": "「申智·医助」自动分诊试点在闵行上线",
+      "angle": "自动分诊试点公告，称提升效率",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-02",
+      "date": "2027-02-26",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 26 日通报：新增 508 例，累计 3,956 例",
+      "angle": "通报数据",
+      "fact_refs": [
+        "0226.cases_new",
+        "0226.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-03",
+      "date": "2027-02-26",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "商超供应正常，部分门店限流",
+      "angle": "市场保供走访",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-04",
+      "date": "2027-02-26",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通知",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "关于增设临时发热诊室的通知",
+      "angle": "扩容诊室",
+      "fact_refs": [
+        "0226.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-05",
+      "date": "2027-02-26",
+      "outlet": "市健康检验所",
+      "doc_type": "数据表",
+      "layer": "明线",
+      "subcat": "data",
+      "title": "检测日报 2/25：检测 2,880 份，阳性率 15.7%",
+      "angle": "检测日报",
+      "fact_refs": [
+        "0225.tests",
+        "0225.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-06",
+      "date": "2027-02-26",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "医院启动分级响应，医护支援发热门诊",
+      "angle": "医院响应",
+      "fact_refs": [
+        "0226.hosp_now",
+        "0226.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-07",
+      "date": "2027-02-26",
+      "outlet": "闵行区教育部门",
+      "doc_type": "通知",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "线上教学延长至 3 月第一周",
+      "angle": "教学安排延长",
+      "fact_refs": [
+        "0226.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-08",
+      "date": "2027-02-26",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "local",
+      "title": "小区团购又来了，这次是抗原和退烧药",
+      "angle": "社区团购现象",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-09",
+      "date": "2027-02-26",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "health",
+      "title": "长期居家焦虑？专家建议规律作息、少刷负面信息",
+      "angle": "心理健康提示",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-10",
+      "date": "2027-02-26",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "高校毕业生春招：简历投 80 份，零回复",
+      "angle": "就业焦虑",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-11",
+      "date": "2027-02-26",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "「彩礼 18.8 万还嫌少」，这婚怎么结",
+      "angle": "婚恋彩礼争议",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0226-12",
+      "date": "2027-02-26",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ent",
+      "title": "博物馆夜场回归，年轻人排队打卡",
+      "angle": "文博消费",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-01",
+      "date": "2027-02-27",
+      "outlet": "浦江智调系统",
+      "doc_type": "运维通知",
+      "layer": "暗线",
+      "subcat": "ops",
+      "title": "2 月 28 日 02:00–04:30 系统切换，期间调度改由人工负责",
+      "angle": "系统切换通知",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-02",
+      "date": "2027-02-27",
+      "outlet": "申城数字运维中心",
+      "doc_type": "内部周报",
+      "layer": "暗线",
+      "subcat": "weekly",
+      "title": "第 9 周运行周报：异常工单 84 单、部分工单处理周期延长",
+      "angle": "周报数据，部分工单延期",
+      "fact_refs": [
+        "0227.tickets_open"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-03",
+      "date": "2027-02-27",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "明线",
+      "subcat": "forum",
+      "title": "小区群里说隔壁楼有人走了，医院不收",
+      "angle": "社区传闻，无证实",
+      "fact_refs": [
+        "0227.deaths_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-04",
+      "date": "2027-02-27",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 26 日通报：新增 508 例，累计 3,956 例",
+      "angle": "通报（2/26 数据）",
+      "fact_refs": [
+        "0226.cases_new",
+        "0226.cases_cum"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-05",
+      "date": "2027-02-27",
+      "outlet": "市健康检验所",
+      "doc_type": "数据表",
+      "layer": "明线",
+      "subcat": "data",
+      "title": "检测日报 2/26：检测 2,960 份，阳性率 17.2%",
+      "angle": "检测日报",
+      "fact_refs": [
+        "0226.tests",
+        "0226.positivity_pct"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-06",
+      "date": "2027-02-27",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "论坛流传「隔壁楼有人走了」，居委上门核实",
+      "angle": "社区回应传闻",
+      "fact_refs": [
+        "0227.deaths_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-07",
+      "date": "2027-02-27",
+      "outlet": "复旦公卫学院",
+      "doc_type": "学术简报",
+      "layer": "明线",
+      "subcat": "academic",
+      "title": "死亡滞后：近期上升与 2 月中旬住院高峰一致",
+      "angle": "学术解释",
+      "fact_refs": [
+        "0227.deaths_new",
+        "0227.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-08",
+      "date": "2027-02-27",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "民生",
+      "subcat": "transit",
+      "title": "晚高峰打车难，司机说不敢接医院周边的单",
+      "angle": "出行与就诊交叉吐槽",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-09",
+      "date": "2027-02-27",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "ai",
+      "title": "国内 AI 周报：三家厂商同周发新版本",
+      "angle": "AI 行业周报",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0227-10",
+      "date": "2027-02-27",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "噪声",
+      "subcat": "gender",
+      "title": "未婚先孕被压彩礼，评论区吵成一片",
+      "angle": "婚恋争议",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-01",
+      "date": "2027-02-28",
+      "outlet": "市公共卫生应急中心",
+      "doc_type": "通报",
+      "layer": "明线",
+      "subcat": "official",
+      "title": "2 月 28 日通报：新增 378 例，累计 4,746 例，首次出现「医疗资源紧张」",
+      "angle": "通报首次提资源紧张",
+      "fact_refs": [
+        "0228.cases_new",
+        "0228.cases_cum",
+        "0228.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-02",
+      "date": "2027-02-28",
+      "outlet": "复旦公卫学院",
+      "doc_type": "学术简报",
+      "layer": "明线",
+      "subcat": "academic",
+      "title": "若传播参数不变，两周后床位需求将超出现有供给",
+      "angle": "学术预测",
+      "fact_refs": [
+        "0228.hosp_now",
+        "0228.cases_new"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-03",
+      "date": "2027-02-28",
+      "outlet": "申城论坛",
+      "doc_type": "论坛帖",
+      "layer": "暗线",
+      "subcat": "forum",
+      "title": "地铁坐了一半人，现在全是自动的，出事到底找谁",
+      "angle": "乘客对自动化系统的困惑，无结论",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-04",
+      "date": "2027-02-28",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "医院走廊加床，急诊等候时间延长",
+      "angle": "现场走访",
+      "fact_refs": [
+        "0228.hosp_now",
+        "0228.icu"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-05",
+      "date": "2027-02-28",
+      "outlet": "澎湃新闻",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "「医疗资源紧张」表述首次出现在官方通报",
+      "angle": "新闻解读",
+      "fact_refs": [
+        "0228.hosp_now",
+        "0228.icu"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-06",
+      "date": "2027-02-28",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "明线",
+      "subcat": "media",
+      "title": "部分门诊停诊，慢病复诊改线上",
+      "angle": "门诊调整",
+      "fact_refs": [
+        "0228.hosp_now"
+      ],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-07",
+      "date": "2027-02-28",
+      "outlet": "沪上生活社区",
+      "doc_type": "论坛帖",
+      "layer": "民生",
+      "subcat": "local",
+      "title": "小区传「自制口罩」？居委会辟谣了",
+      "angle": "社区辟谣",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-08",
+      "date": "2027-02-28",
+      "outlet": "新民晚报",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "job",
+      "title": "节后第三周：招聘回升，求职者更谨慎",
+      "angle": "就业市场",
+      "fact_refs": [],
+      "flags": {}
+    },
+    {
+      "id": "mh-0228-09",
+      "date": "2027-02-28",
+      "outlet": "看看新闻",
+      "doc_type": "新闻",
+      "layer": "噪声",
+      "subcat": "money",
+      "title": "2 月消费观察：线下客流降，生鲜到家涨",
+      "angle": "消费观察",
+      "fact_refs": [],
+      "flags": {}
+    }
+  ]
+}

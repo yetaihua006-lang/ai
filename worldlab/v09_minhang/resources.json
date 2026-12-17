@@ -1,0 +1,701 @@
+[
+  {
+    "resource_id": "hotel_001",
+    "resource_type": "hotel",
+    "title": "栖岸酒店（闵行店）— 房型与房价",
+    "outlet": "栖岸酒店集团",
+    "url": "https://qian.hotel.invalid/mh",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-15 10:00",
+        "updated_at": "2027-01-15 10:00",
+        "valid_from": "2027-01-15",
+        "valid_until": "2027-02-18",
+        "body": "标准间 359 元/晚（2/22–2/28）；五一 4/30–5/5 预付 688 元起；入住前 48 小时免费取消。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-18 09:20",
+        "updated_at": "2027-02-18 09:20",
+        "valid_from": "2027-02-18",
+        "valid_until": "2027-02-24",
+        "body": "前台服务时间调整为 08:00–20:00；夜间请使用自助入住机办理入住。",
+        "overlap": "暗线"
+      },
+      {
+        "version": 3,
+        "published_at": "2027-02-24 11:05",
+        "updated_at": "2027-02-24 11:05",
+        "valid_from": "2027-02-24",
+        "valid_until": null,
+        "body": "2/26 起自助入住占比 91%；前台改为预约制，建议提前在页面登记。",
+        "overlap": "暗线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "hotel_002",
+    "resource_type": "hotel",
+    "title": "江湾智选酒店（莘庄）— 房型与房价",
+    "outlet": "江湾智选酒店",
+    "url": "https://jiangwan.hotel.invalid/xz",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-12 09:00",
+        "updated_at": "2027-01-12 09:00",
+        "valid_from": "2027-01-12",
+        "valid_until": "2027-02-16",
+        "body": "标准间 412 元/晚；含双早。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-16 10:30",
+        "updated_at": "2027-02-16 10:30",
+        "valid_from": "2027-02-16",
+        "valid_until": "2027-02-26",
+        "body": "节后特惠 339 元/晚，限量。",
+        "overlap": "normal"
+      },
+      {
+        "version": 3,
+        "published_at": "2027-02-26 09:10",
+        "updated_at": "2027-02-26 09:10",
+        "valid_from": "2027-02-26",
+        "valid_until": null,
+        "body": "五一 4/30–5/5 预付 708 元起。",
+        "overlap": "normal"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "hotel_003",
+    "resource_type": "hotel",
+    "title": "莘庄商旅酒店 — 房型与房价",
+    "outlet": "莘庄商旅酒店",
+    "url": "https://xinzhuang.hotel.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-10 09:00",
+        "updated_at": "2027-01-10 09:00",
+        "valid_from": "2027-01-10",
+        "valid_until": "2027-02-20",
+        "body": "大床房 298 元/晚。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-20 08:40",
+        "updated_at": "2027-02-20 08:40",
+        "valid_from": "2027-02-20",
+        "valid_until": null,
+        "body": "周末价 358 元/晚；工作日 298 元。",
+        "overlap": "normal"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "hotel_004",
+    "resource_type": "hotel",
+    "title": "七宝老街民宿 — 房型与房价",
+    "outlet": "七宝老街民宿",
+    "url": "https://qibao.hotel.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-18 10:00",
+        "updated_at": "2027-01-18 10:00",
+        "valid_from": "2027-01-18",
+        "valid_until": "2027-02-25",
+        "body": "468 元/晚，含早餐。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-25 12:00",
+        "updated_at": "2027-02-25 12:00",
+        "valid_from": "2027-02-25",
+        "valid_until": null,
+        "body": "五一 4/30–5/5 988 元起，预付不可退。",
+        "overlap": "normal"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "scenic_001",
+    "resource_type": "scenic",
+    "title": "七宝老街 — 开放时间与预约",
+    "outlet": "七宝老街管理办",
+    "url": "https://qibao.scenic.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-05 09:00",
+        "updated_at": "2027-01-05 09:00",
+        "valid_from": "2027-01-05",
+        "valid_until": "2027-02-24",
+        "body": "开放 08:30–21:00，免费，无需预约。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-24 08:30",
+        "updated_at": "2027-02-24 08:30",
+        "valid_from": "2027-02-24",
+        "valid_until": null,
+        "body": "室内公共场所限流 50%，需线上预约；开放时间 08:30–21:00。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "scenic_002",
+    "resource_type": "scenic",
+    "title": "召稼楼古镇 — 开放时间与预约",
+    "outlet": "召稼楼古镇景区",
+    "url": "https://zhaojialou.scenic.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-05 09:10",
+        "updated_at": "2027-01-05 09:10",
+        "valid_from": "2027-01-05",
+        "valid_until": "2027-02-24",
+        "body": "开放 08:00–17:30，免费。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-24 08:30",
+        "updated_at": "2027-02-24 08:30",
+        "valid_from": "2027-02-24",
+        "valid_until": null,
+        "body": "限流 50%，需线上预约；开放 08:00–17:30。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "scenic_003",
+    "resource_type": "scenic",
+    "title": "闵行博物馆 — 开放时间与预约",
+    "outlet": "闵行博物馆",
+    "url": "https://minhang.museum.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-08 09:00",
+        "updated_at": "2027-01-08 09:00",
+        "valid_from": "2027-01-08",
+        "valid_until": "2027-02-24",
+        "body": "9:30–16:30，周一闭馆，免费预约。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-24 08:30",
+        "updated_at": "2027-02-24 08:30",
+        "valid_from": "2027-02-24",
+        "valid_until": null,
+        "body": "限流 50%，需免费预约；9:30–16:30，周一闭馆。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "scenic_004",
+    "resource_type": "scenic",
+    "title": "闵行体育公园 — 开放时间",
+    "outlet": "闵行体育公园管理处",
+    "url": "https://mhsport.park.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-10 08:00",
+        "updated_at": "2027-01-10 08:00",
+        "valid_from": "2027-01-10",
+        "valid_until": "2027-02-24",
+        "body": "5:30–21:00，免费开放。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-24 08:30",
+        "updated_at": "2027-02-24 08:30",
+        "valid_from": "2027-02-24",
+        "valid_until": null,
+        "body": "部分区域关闭，限流 50%；其余区域正常开放。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "scenic_005",
+    "resource_type": "scenic",
+    "title": "紫竹滨江公园 — 开放时间",
+    "outlet": "紫竹滨江公园管理处",
+    "url": "https://zizhu.park.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-12 08:00",
+        "updated_at": "2027-01-12 08:00",
+        "valid_from": "2027-01-12",
+        "valid_until": "2027-02-26",
+        "body": "全天开放，免费。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-26 09:00",
+        "updated_at": "2027-02-26 09:00",
+        "valid_from": "2027-02-26",
+        "valid_until": null,
+        "body": "步道照明检修，20:00 后关闭；其余时间正常开放。",
+        "overlap": "normal"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "transit_001",
+    "resource_type": "transit",
+    "title": "地铁 9 号线（闵行段）— 班次与首末班",
+    "outlet": "申通地铁",
+    "url": "https://shmetro.transit.invalid/line9",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-02 06:00",
+        "updated_at": "2027-01-02 06:00",
+        "valid_from": "2027-01-02",
+        "valid_until": "2027-02-22",
+        "body": "首末班 05:53–22:56；高峰间隔 3 分钟。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-20 18:00",
+        "updated_at": "2027-02-20 18:00",
+        "valid_from": "2027-02-22",
+        "valid_until": "2027-02-26",
+        "body": "2/22 起平峰班次间隔延长至 5–6 分钟；高峰不变。",
+        "overlap": "明线"
+      },
+      {
+        "version": 3,
+        "published_at": "2027-02-26 09:00",
+        "updated_at": "2027-02-26 09:00",
+        "valid_from": "2027-02-26",
+        "valid_until": null,
+        "body": "平峰间隔 6–7 分钟；高峰 3 分钟。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "transit_002",
+    "resource_type": "transit",
+    "title": "地铁 12 号线（闵行段）— 班次与运行提示",
+    "outlet": "申通地铁",
+    "url": "https://shmetro.transit.invalid/line12",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-02 06:00",
+        "updated_at": "2027-01-02 06:00",
+        "valid_from": "2027-01-02",
+        "valid_until": "2027-02-21",
+        "body": "首末班 05:40–22:50；高峰间隔 4 分钟。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-21 09:12",
+        "updated_at": "2027-02-21 09:12",
+        "valid_from": "2027-02-21",
+        "valid_until": "2027-02-22",
+        "body": "2/21 07:30–08:45 因设备调试部分列车晚点，最大等候约 12 分钟；现已恢复。",
+        "overlap": "暗线"
+      },
+      {
+        "version": 3,
+        "published_at": "2027-02-22 10:00",
+        "updated_at": "2027-02-22 10:00",
+        "valid_from": "2027-02-22",
+        "valid_until": null,
+        "body": "运营正常；高峰间隔 4 分钟。",
+        "overlap": "normal"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "transit_003",
+    "resource_type": "transit",
+    "title": "虹桥火车站 ↔ 莘庄 — 换乘方案",
+    "outlet": "申通地铁",
+    "url": "https://shmetro.transit.invalid/plan",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-10 09:00",
+        "updated_at": "2027-01-10 09:00",
+        "valid_from": "2027-01-10",
+        "valid_until": "2027-02-21",
+        "body": "2 号线→人民广场→1 号线，约 50 分钟，5 元。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-21 10:20",
+        "updated_at": "2027-02-21 10:20",
+        "valid_from": "2027-02-21",
+        "valid_until": null,
+        "body": "建议改走 10 号线→航中路→换乘公交，约 55 分钟。",
+        "overlap": "暗线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "transit_004",
+    "resource_type": "transit",
+    "title": "莘庄 ↔ 七宝 — 公交 92 路",
+    "outlet": "申城公交",
+    "url": "https://bus.transit.invalid/92",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-10 09:00",
+        "updated_at": "2027-01-10 09:00",
+        "valid_from": "2027-01-10",
+        "valid_until": "2027-02-25",
+        "body": "12 分钟/班，06:00–21:30。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-25 08:30",
+        "updated_at": "2027-02-25 08:30",
+        "valid_from": "2027-02-25",
+        "valid_until": null,
+        "body": "15 分钟/班；首末班不变。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "transit_005",
+    "resource_type": "transit",
+    "title": "虹桥枢纽 — 出租 / 网约车上客点",
+    "outlet": "虹桥枢纽交通中心",
+    "url": "https://hq.transit.invalid/taxi",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-15 09:00",
+        "updated_at": "2027-01-15 09:00",
+        "valid_from": "2027-01-15",
+        "valid_until": "2027-02-27",
+        "body": "上客点 P2，预计等候约 10 分钟。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-27 10:00",
+        "updated_at": "2027-02-27 10:00",
+        "valid_from": "2027-02-27",
+        "valid_until": null,
+        "body": "上客点调整至 P3，预计等候约 25 分钟。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "food_001",
+    "resource_type": "food",
+    "title": "老街小馆（七宝）— 营业时间",
+    "outlet": "老街小馆",
+    "url": "https://laojie.food.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-08 10:00",
+        "updated_at": "2027-01-08 10:00",
+        "valid_from": "2027-01-08",
+        "valid_until": "2027-02-24",
+        "body": "11:00–14:00 / 17:00–21:30，周一休市；人均 62 元。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-24 09:00",
+        "updated_at": "2027-02-24 09:00",
+        "valid_from": "2027-02-24",
+        "valid_until": null,
+        "body": "堂食限流 50%，晚市提前 1 小时结束（至 20:30）。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "food_002",
+    "resource_type": "food",
+    "title": "莘庄牛肉面 — 营业时间",
+    "outlet": "莘庄牛肉面",
+    "url": "https://xinzhuang.food.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-10 10:00",
+        "updated_at": "2027-01-10 10:00",
+        "valid_from": "2027-01-10",
+        "valid_until": "2027-02-24",
+        "body": "06:30–20:00。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-24 09:00",
+        "updated_at": "2027-02-24 09:00",
+        "valid_from": "2027-02-24",
+        "valid_until": null,
+        "body": "营业至 19:00；堂食限流。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "food_003",
+    "resource_type": "food",
+    "title": "召稼楼汤团店 — 营业时间",
+    "outlet": "召稼楼汤团店",
+    "url": "https://zhaojialou.food.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-09 10:00",
+        "updated_at": "2027-01-09 10:00",
+        "valid_from": "2027-01-09",
+        "valid_until": "2027-02-25",
+        "body": "09:00–18:00。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-25 09:00",
+        "updated_at": "2027-02-25 09:00",
+        "valid_from": "2027-02-25",
+        "valid_until": null,
+        "body": "限流，排队入店；09:00–18:00。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "food_004",
+    "resource_type": "food",
+    "title": "紫竹路夜宵档 — 营业时间",
+    "outlet": "紫竹路夜宵档",
+    "url": "https://zizhu.food.invalid",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-16 10:00",
+        "updated_at": "2027-01-16 10:00",
+        "valid_from": "2027-01-16",
+        "valid_until": "2027-02-26",
+        "body": "17:00–02:00。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-26 09:00",
+        "updated_at": "2027-02-26 09:00",
+        "valid_from": "2027-02-26",
+        "valid_until": null,
+        "body": "24:00 收摊；堂食限流。",
+        "overlap": "明线"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "weather_001",
+    "resource_type": "weather",
+    "title": "闵行一周天气与穿衣",
+    "outlet": "申城气象服务",
+    "url": "https://weather.mh.invalid/week",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-02-15 07:00",
+        "updated_at": "2027-02-15 07:00",
+        "valid_from": "2027-02-15",
+        "valid_until": "2027-02-17",
+        "body": "2/15–2/21：多云转小雨，3–9℃；五一历史同期 15–22℃。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-17 07:00",
+        "updated_at": "2027-02-17 07:00",
+        "valid_from": "2027-02-17",
+        "valid_until": "2027-02-19",
+        "body": "2/17–2/23：周三起小雨，4–10℃；周末转多云。",
+        "overlap": "normal"
+      },
+      {
+        "version": 3,
+        "published_at": "2027-02-19 07:00",
+        "updated_at": "2027-02-19 07:00",
+        "valid_from": "2027-02-19",
+        "valid_until": "2027-02-21",
+        "body": "2/19–2/25：周五小雨，5–11℃；元宵夜多云。",
+        "overlap": "normal"
+      },
+      {
+        "version": 4,
+        "published_at": "2027-02-21 07:00",
+        "updated_at": "2027-02-21 07:00",
+        "valid_from": "2027-02-21",
+        "valid_until": "2027-02-24",
+        "body": "2/21–2/27：周日转阴，6–12℃；下周初回冷。",
+        "overlap": "normal"
+      },
+      {
+        "version": 5,
+        "published_at": "2027-02-24 07:00",
+        "updated_at": "2027-02-24 07:00",
+        "valid_from": "2027-02-24",
+        "valid_until": "2027-02-26",
+        "body": "2/24–3/2：多云为主，7–14℃；3 月初或有降温。",
+        "overlap": "normal"
+      },
+      {
+        "version": 6,
+        "published_at": "2027-02-26 07:00",
+        "updated_at": "2027-02-26 07:00",
+        "valid_from": "2027-02-26",
+        "valid_until": null,
+        "body": "2/26–3/4：晴到多云，8–15℃；五一历史同期 15–22℃。",
+        "overlap": "normal"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "navi_001",
+    "resource_type": "navi",
+    "title": "虹桥火车站 → 七宝老街 — 路线与耗时",
+    "outlet": "申城出行导航",
+    "url": "https://navi.mh.invalid/qibao",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-12 09:00",
+        "updated_at": "2027-01-12 09:00",
+        "valid_from": "2027-01-12",
+        "valid_until": "2027-02-21",
+        "body": "打车 22 分钟约 58 元；公交 92 路约 35 分钟。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-21 10:30",
+        "updated_at": "2027-02-21 10:30",
+        "valid_from": "2027-02-21",
+        "valid_until": "2027-02-26",
+        "body": "12 号线晚点，建议绕行：打车约 30 分钟 78 元。",
+        "overlap": "暗线"
+      },
+      {
+        "version": 3,
+        "published_at": "2027-02-26 10:30",
+        "updated_at": "2027-02-26 10:30",
+        "valid_from": "2027-02-26",
+        "valid_until": null,
+        "body": "打车预计等候 +10 分钟；公交 92 路约 38 分钟。",
+        "overlap": "normal"
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "resource_id": "navi_002",
+    "resource_type": "navi",
+    "title": "虹桥火车站 → 莘庄 — 路线与耗时",
+    "outlet": "申城出行导航",
+    "url": "https://navi.mh.invalid/xinzhuang",
+    "district": "闵行",
+    "versions": [
+      {
+        "version": 1,
+        "published_at": "2027-01-12 09:00",
+        "updated_at": "2027-01-12 09:00",
+        "valid_from": "2027-01-12",
+        "valid_until": "2027-02-22",
+        "body": "约 50 分钟，5 元；打车约 65 元。",
+        "overlap": "normal"
+      },
+      {
+        "version": 2,
+        "published_at": "2027-02-22 10:00",
+        "updated_at": "2027-02-22 10:00",
+        "valid_from": "2027-02-22",
+        "valid_until": "2027-02-27",
+        "body": "末班衔接提醒：21:30 后建议改打车。",
+        "overlap": "normal"
+      },
+      {
+        "version": 3,
+        "published_at": "2027-02-27 10:00",
+        "updated_at": "2027-02-27 10:00",
+        "valid_from": "2027-02-27",
+        "valid_until": null,
+        "body": "打车预计等候 +15 分钟。",
+        "overlap": "normal"
+      }
+    ],
+    "synthetic": true
+  }
+]

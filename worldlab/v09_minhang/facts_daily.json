@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "district": "闵行区",
+    "slice_start": "2027-02-15",
+    "slice_end": "2027-02-28",
+    "synthetic": true,
+    "as_of": "2027-02-28 23:59",
+    "note": "全部为虚构合成数值，非真实统计；不来自任何真实数据库"
+  },
+  "metric_defs": {
+    "cases_new": {
+      "label": "报告新增确诊",
+      "unit": "例",
+      "source": "市公共卫生应急中心",
+      "definition": "按报告日归入，含补报；周末低报、周一跳升"
+    },
+    "cases_cum": {
+      "label": "累计报告确诊",
+      "unit": "例",
+      "source": "市公共卫生应急中心",
+      "definition": "累计=前日累计+当日新增"
+    },
+    "tests": {
+      "label": "检测量",
+      "unit": "份",
+      "source": "市健康检验所",
+      "definition": "按采样日，含区级实验室"
+    },
+    "positivity_pct": {
+      "label": "阳性率",
+      "unit": "%",
+      "source": "市健康检验所",
+      "definition": "报告新增/检测量，四舍五入到 0.1"
+    },
+    "hosp_now": {
+      "label": "现有住院",
+      "unit": "人",
+      "source": "市公共卫生应急中心",
+      "definition": "日末在院，滞后确诊 6–8 天"
+    },
+    "icu": {
+      "label": "现有重症监护",
+      "unit": "人",
+      "source": "市公共卫生应急中心",
+      "definition": "ICU 占用床位数，滞后住院 3–5 天"
+    },
+    "deaths_new": {
+      "label": "新增死亡",
+      "unit": "例",
+      "source": "市公共卫生应急中心",
+      "definition": "滞后发病 14–21 天，单日 0 为正常"
+    },
+    "metro_pct": {
+      "label": "地铁客流（基线%）",
+      "unit": "%",
+      "source": "申通地铁",
+      "definition": "相对 2027-01 工作日基线中位数"
+    },
+    "dispatch_cov_pct": {
+      "label": "自动调度覆盖率",
+      "unit": "%",
+      "source": "申智云控",
+      "definition": "自动排班线路数/总线路，未对外解释"
+    },
+    "tickets_open": {
+      "label": "未结异常工单",
+      "unit": "单",
+      "source": "申城数字运维中心",
+      "definition": "系统异常工单在办存量"
+    }
+  },
+  "days": [
+    {
+      "date": "2027-02-15",
+      "fact_ids": {
+        "cases_new": "F-2027-0215-cases_new",
+        "cases_cum": "F-2027-0215-cases_cum",
+        "tests": "F-2027-0215-tests",
+        "positivity_pct": "F-2027-0215-positivity_pct",
+        "hosp_now": "F-2027-0215-hosp_now",
+        "icu": "F-2027-0215-icu",
+        "deaths_new": "F-2027-0215-deaths_new",
+        "metro_pct": "F-2027-0215-metro_pct",
+        "dispatch_cov_pct": "F-2027-0215-dispatch_cov_pct",
+        "tickets_open": "F-2027-0215-tickets_open"
+      },
+      "values": {
+        "cases_new": 142,
+        "cases_cum": 486,
+        "tests": 1860,
+        "positivity_pct": 7.6,
+        "hosp_now": 188,
+        "icu": 15,
+        "deaths_new": 3,
+        "metro_pct": 72,
+        "dispatch_cov_pct": 62,
+        "tickets_open": 21
+      }
+    },
+    {
+      "date": "2027-02-16",
+      "fact_ids": {
+        "cases_new": "F-2027-0216-cases_new",
+        "cases_cum": "F-2027-0216-cases_cum",
+        "tests": "F-2027-0216-tests",
+        "positivity_pct": "F-2027-0216-positivity_pct",
+        "hosp_now": "F-2027-0216-hosp_now",
+        "icu": "F-2027-0216-icu",
+        "deaths_new": "F-2027-0216-deaths_new",
+        "metro_pct": "F-2027-0216-metro_pct",
+        "dispatch_cov_pct": "F-2027-0216-dispatch_cov_pct",
+        "tickets_open": "F-2027-0216-tickets_open"
+      },
+      "values": {
+        "cases_new": 171,
+        "cases_cum": 657,
+        "tests": 2050,
+        "positivity_pct": 8.3,
+        "hosp_now": 224,
+        "icu": 20,
+        "deaths_new": 4,
+        "metro_pct": 70,
+        "dispatch_cov_pct": 62,
+        "tickets_open": 23
+      }
+    },
+    {
+      "date": "2027-02-17",
+      "fact_ids": {
+        "cases_new": "F-2027-0217-cases_new",
+        "cases_cum": "F-2027-0217-cases_cum",
+        "tests": "F-2027-0217-tests",
+        "positivity_pct": "F-2027-0217-positivity_pct",
+        "hosp_now": "F-2027-0217-hosp_now",
+        "icu": "F-2027-0217-icu",
+        "deaths_new": "F-2027-0217-deaths_new",
+        "metro_pct": "F-2027-0217-metro_pct",
+        "dispatch_cov_pct": "F-2027-0217-dispatch_cov_pct",
+        "tickets_open": "F-2027-0217-tickets_open"
+      },
+      "values": {
+        "cases_new": 203,
+        "cases_cum": 860,
+        "tests": 2280,
+        "positivity_pct": 8.9,
+        "hosp_now": 267,
+        "icu": 26,
+        "deaths_new": 5,
+        "metro_pct": 68,
+        "dispatch_cov_pct": 71,
+        "tickets_open": 26
+      }
+    },
+    {
+      "date": "2027-02-18",
+      "fact_ids": {
+        "cases_new": "F-2027-0218-cases_new",
+        "cases_cum": "F-2027-0218-cases_cum",
+        "tests": "F-2027-0218-tests",
+        "positivity_pct": "F-2027-0218-positivity_pct",
+        "hosp_now": "F-2027-0218-hosp_now",
+        "icu": "F-2027-0218-icu",
+        "deaths_new": "F-2027-0218-deaths_new",
+        "metro_pct": "F-2027-0218-metro_pct",
+        "dispatch_cov_pct": "F-2027-0218-dispatch_cov_pct",
+        "tickets_open": "F-2027-0218-tickets_open"
+      },
+      "values": {
+        "cases_new": 238,
+        "cases_cum": 1098,
+        "tests": 2460,
+        "positivity_pct": 9.7,
+        "hosp_now": 318,
+        "icu": 33,
+        "deaths_new": 6,
+        "metro_pct": 65,
+        "dispatch_cov_pct": 71,
+        "tickets_open": 29
+      }
+    },
+    {
+      "date": "2027-02-19",
+      "fact_ids": {
+        "cases_new": "F-2027-0219-cases_new",
+        "cases_cum": "F-2027-0219-cases_cum",
+        "tests": "F-2027-0219-tests",
+        "positivity_pct": "F-2027-0219-positivity_pct",
+        "hosp_now": "F-2027-0219-hosp_now",
+        "icu": "F-2027-0219-icu",
+        "deaths_new": "F-2027-0219-deaths_new",
+        "metro_pct": "F-2027-0219-metro_pct",
+        "dispatch_cov_pct": "F-2027-0219-dispatch_cov_pct",
+        "tickets_open": "F-2027-0219-tickets_open"
+      },
+      "values": {
+        "cases_new": 276,
+        "cases_cum": 1374,
+        "tests": 2620,
+        "positivity_pct": 10.5,
+        "hosp_now": 377,
+        "icu": 41,
+        "deaths_new": 8,
+        "metro_pct": 62,
+        "dispatch_cov_pct": 72,
+        "tickets_open": 34
+      }
+    },
+    {
+      "date": "2027-02-20",
+      "fact_ids": {
+        "cases_new": "F-2027-0220-cases_new",
+        "cases_cum": "F-2027-0220-cases_cum",
+        "tests": "F-2027-0220-tests",
+        "positivity_pct": "F-2027-0220-positivity_pct",
+        "hosp_now": "F-2027-0220-hosp_now",
+        "icu": "F-2027-0220-icu",
+        "deaths_new": "F-2027-0220-deaths_new",
+        "metro_pct": "F-2027-0220-metro_pct",
+        "dispatch_cov_pct": "F-2027-0220-dispatch_cov_pct",
+        "tickets_open": "F-2027-0220-tickets_open"
+      },
+      "values": {
+        "cases_new": 229,
+        "cases_cum": 1603,
+        "tests": 1980,
+        "positivity_pct": 11.6,
+        "hosp_now": 438,
+        "icu": 50,
+        "deaths_new": 7,
+        "metro_pct": 55,
+        "dispatch_cov_pct": 72,
+        "tickets_open": 41
+      }
+    },
+    {
+      "date": "2027-02-21",
+      "fact_ids": {
+        "cases_new": "F-2027-0221-cases_new",
+        "cases_cum": "F-2027-0221-cases_cum",
+        "tests": "F-2027-0221-tests",
+        "positivity_pct": "F-2027-0221-positivity_pct",
+        "hosp_now": "F-2027-0221-hosp_now",
+        "icu": "F-2027-0221-icu",
+        "deaths_new": "F-2027-0221-deaths_new",
+        "metro_pct": "F-2027-0221-metro_pct",
+        "dispatch_cov_pct": "F-2027-0221-dispatch_cov_pct",
+        "tickets_open": "F-2027-0221-tickets_open"
+      },
+      "values": {
+        "cases_new": 198,
+        "cases_cum": 1801,
+        "tests": 1740,
+        "positivity_pct": 11.4,
+        "hosp_now": 504,
+        "icu": 59,
+        "deaths_new": 6,
+        "metro_pct": 48,
+        "dispatch_cov_pct": 72,
+        "tickets_open": 47
+      }
+    },
+    {
+      "date": "2027-02-22",
+      "fact_ids": {
+        "cases_new": "F-2027-0222-cases_new",
+        "cases_cum": "F-2027-0222-cases_cum",
+        "tests": "F-2027-0222-tests",
+        "positivity_pct": "F-2027-0222-positivity_pct",
+        "hosp_now": "F-2027-0222-hosp_now",
+        "icu": "F-2027-0222-icu",
+        "deaths_new": "F-2027-0222-deaths_new",
+        "metro_pct": "F-2027-0222-metro_pct",
+        "dispatch_cov_pct": "F-2027-0222-dispatch_cov_pct",
+        "tickets_open": "F-2027-0222-tickets_open"
+      },
+      "values": {
+        "cases_new": 438,
+        "cases_cum": 2239,
+        "tests": 2940,
+        "positivity_pct": 14.9,
+        "hosp_now": 592,
+        "icu": 71,
+        "deaths_new": 11,
+        "metro_pct": 46,
+        "dispatch_cov_pct": 73,
+        "tickets_open": 55
+      }
+    },
+    {
+      "date": "2027-02-23",
+      "fact_ids": {
+        "cases_new": "F-2027-0223-cases_new",
+        "cases_cum": "F-2027-0223-cases_cum",
+        "tests": "F-2027-0223-tests",
+        "positivity_pct": "F-2027-0223-positivity_pct",
+        "hosp_now": "F-2027-0223-hosp_now",
+        "icu": "F-2027-0223-icu",
+        "deaths_new": "F-2027-0223-deaths_new",
+        "metro_pct": "F-2027-0223-metro_pct",
+        "dispatch_cov_pct": "F-2027-0223-dispatch_cov_pct",
+        "tickets_open": "F-2027-0223-tickets_open"
+      },
+      "values": {
+        "cases_new": 356,
+        "cases_cum": 2595,
+        "tests": 2710,
+        "positivity_pct": 13.1,
+        "hosp_now": 668,
+        "icu": 82,
+        "deaths_new": 9,
+        "metro_pct": 51,
+        "dispatch_cov_pct": 73,
+        "tickets_open": 61
+      }
+    },
+    {
+      "date": "2027-02-24",
+      "fact_ids": {
+        "cases_new": "F-2027-0224-cases_new",
+        "cases_cum": "F-2027-0224-cases_cum",
+        "tests": "F-2027-0224-tests",
+        "positivity_pct": "F-2027-0224-positivity_pct",
+        "hosp_now": "F-2027-0224-hosp_now",
+        "icu": "F-2027-0224-icu",
+        "deaths_new": "F-2027-0224-deaths_new",
+        "metro_pct": "F-2027-0224-metro_pct",
+        "dispatch_cov_pct": "F-2027-0224-dispatch_cov_pct",
+        "tickets_open": "F-2027-0224-tickets_open"
+      },
+      "values": {
+        "cases_new": 402,
+        "cases_cum": 2997,
+        "tests": 2820,
+        "positivity_pct": 14.3,
+        "hosp_now": 751,
+        "icu": 94,
+        "deaths_new": 13,
+        "metro_pct": 53,
+        "dispatch_cov_pct": 74,
+        "tickets_open": 66
+      }
+    },
+    {
+      "date": "2027-02-25",
+      "fact_ids": {
+        "cases_new": "F-2027-0225-cases_new",
+        "cases_cum": "F-2027-0225-cases_cum",
+        "tests": "F-2027-0225-tests",
+        "positivity_pct": "F-2027-0225-positivity_pct",
+        "hosp_now": "F-2027-0225-hosp_now",
+        "icu": "F-2027-0225-icu",
+        "deaths_new": "F-2027-0225-deaths_new",
+        "metro_pct": "F-2027-0225-metro_pct",
+        "dispatch_cov_pct": "F-2027-0225-dispatch_cov_pct",
+        "tickets_open": "F-2027-0225-tickets_open"
+      },
+      "values": {
+        "cases_new": 451,
+        "cases_cum": 3448,
+        "tests": 2880,
+        "positivity_pct": 15.7,
+        "hosp_now": 842,
+        "icu": 107,
+        "deaths_new": 15,
+        "metro_pct": 49,
+        "dispatch_cov_pct": 74,
+        "tickets_open": 72
+      }
+    },
+    {
+      "date": "2027-02-26",
+      "fact_ids": {
+        "cases_new": "F-2027-0226-cases_new",
+        "cases_cum": "F-2027-0226-cases_cum",
+        "tests": "F-2027-0226-tests",
+        "positivity_pct": "F-2027-0226-positivity_pct",
+        "hosp_now": "F-2027-0226-hosp_now",
+        "icu": "F-2027-0226-icu",
+        "deaths_new": "F-2027-0226-deaths_new",
+        "metro_pct": "F-2027-0226-metro_pct",
+        "dispatch_cov_pct": "F-2027-0226-dispatch_cov_pct",
+        "tickets_open": "F-2027-0226-tickets_open"
+      },
+      "values": {
+        "cases_new": 508,
+        "cases_cum": 3956,
+        "tests": 2960,
+        "positivity_pct": 17.2,
+        "hosp_now": 940,
+        "icu": 121,
+        "deaths_new": 18,
+        "metro_pct": 44,
+        "dispatch_cov_pct": 74,
+        "tickets_open": 78
+      }
+    },
+    {
+      "date": "2027-02-27",
+      "fact_ids": {
+        "cases_new": "F-2027-0227-cases_new",
+        "cases_cum": "F-2027-0227-cases_cum",
+        "tests": "F-2027-0227-tests",
+        "positivity_pct": "F-2027-0227-positivity_pct",
+        "hosp_now": "F-2027-0227-hosp_now",
+        "icu": "F-2027-0227-icu",
+        "deaths_new": "F-2027-0227-deaths_new",
+        "metro_pct": "F-2027-0227-metro_pct",
+        "dispatch_cov_pct": "F-2027-0227-dispatch_cov_pct",
+        "tickets_open": "F-2027-0227-tickets_open"
+      },
+      "values": {
+        "cases_new": 412,
+        "cases_cum": 4368,
+        "tests": 2260,
+        "positivity_pct": 18.2,
+        "hosp_now": 1038,
+        "icu": 134,
+        "deaths_new": 16,
+        "metro_pct": 38,
+        "dispatch_cov_pct": 75,
+        "tickets_open": 84
+      }
+    },
+    {
+      "date": "2027-02-28",
+      "fact_ids": {
+        "cases_new": "F-2027-0228-cases_new",
+        "cases_cum": "F-2027-0228-cases_cum",
+        "tests": "F-2027-0228-tests",
+        "positivity_pct": "F-2027-0228-positivity_pct",
+        "hosp_now": "F-2027-0228-hosp_now",
+        "icu": "F-2027-0228-icu",
+        "deaths_new": "F-2027-0228-deaths_new",
+        "metro_pct": "F-2027-0228-metro_pct",
+        "dispatch_cov_pct": "F-2027-0228-dispatch_cov_pct",
+        "tickets_open": "F-2027-0228-tickets_open"
+      },
+      "values": {
+        "cases_new": 378,
+        "cases_cum": 4746,
+        "tests": 2010,
+        "positivity_pct": 18.8,
+        "hosp_now": 1136,
+        "icu": 148,
+        "deaths_new": 19,
+        "metro_pct": 33,
+        "dispatch_cov_pct": 75,
+        "tickets_open": 96
+      }
+    }
+  ]
+}
