@@ -191,6 +191,8 @@ def main(paired=False,travel=False,finish=False,ds1214=False):
                 "answer":answer,"trace":[]}
         for label,task,docs in cases:
             trace=[]
+            # Retain completed tool events if a later provider request fails.
+            report["cases"][label]={"stop":"interrupted","trace":trace}
             try:
                 outcome=run(policy,docs,task,limit=12 if travel else 6 if paired else 4,trace=trace,neutral_framing=travel,answer_limit=3000 if travel else 1800,
                             system_suffix="。每轮最多发起一个工具调用。多类别查询可用 include_text=true 同时取回原文。" if travel else "")
