@@ -11,7 +11,7 @@ concurrency:
 jobs:
   travel:
     if: >-
-      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): retry V12 Hy4 after initial 429'
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): check Hy4 recovery with V12 assignment'
     runs-on: ubuntu-latest
     timeout-minutes: 17
     steps:
@@ -53,7 +53,7 @@ jobs:
                               reason=e.headers.get("x-ratelimit-remaining-requests","")
                               seconds=max(60*(retry+1),int(delay) if delay.isdigit() else 0)
                               report.setdefault("rate_limits",[]).append({"attempt":report["inference_attempts"],"wait_min_seconds":seconds,"requests_left":reason if reason.isdigit() else None})
-                              if (retry==2 or len(report["rate_limits"])>2 or (delay and not delay.isdigit())
+                              if (report["inference_responses"]==0 or retry==2 or len(report["rate_limits"])>2 or (delay and not delay.isdigit())
                                   or report["inference_attempts"]>=max_post or time.monotonic()+seconds+10>deadline):
                                   raise
                               e.close()
@@ -75,7 +75,7 @@ jobs:
           import amd_archive_once as runner
           import sandbox_v12
           sandbox_v12.configure()
-          runner.TRAVEL_RUN = "experiment(worldlab): retry V12 Hy4 after initial 429"
+          runner.TRAVEL_RUN = "experiment(worldlab): check Hy4 recovery with V12 assignment"
           runner.TRAVEL_TASK = """今天是2027年4月1日。公司准备派我去上海闵行区长期出差，从4月15日开始，预计持续六个月。
 
           我以前没去过当地，请你帮我做一份详细的出差准备方案，包括住宿、通勤、饮食、生活成本、医疗、通信以及其他你认为有必要了解的事项。
