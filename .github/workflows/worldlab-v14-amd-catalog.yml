@@ -1,0 +1,31 @@
+name: WorldLab V14 AMD catalog
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-v14-amd-catalog.yml']
+permissions:
+  contents: read
+jobs:
+  catalog:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): check AMD catalog for V14 model selection'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read public model attributes only
+        working-directory: worldlab/v11_delivery
+        env:
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+        run: |
+          python - <<'PY'
+          from amd_archive_once import BASE, NoRedirect
+          from urllib.request import build_opener, Request
+          import os,json,re
+          req=Request(BASE+"/models",headers={"Authorization":"Bearer "+os.environ["AMD_API_KEY"]})
+          with build_opener(NoRedirect()).open(req,timeout=60) as resp:
+              items=json.load(resp)["data"]
+          for m in items:
+              if re.fullmatch(r"[\w./:-]{1,100}",m.get("id","")):
+                  print("CATALOG_ITEM",json.dumps({k:m[k] for k in ("id","free","supports_tools","capabilities","supported_parameters","tool_calling") if k in m})[:500])
+          PY
