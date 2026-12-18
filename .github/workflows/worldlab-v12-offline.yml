@@ -1,10 +1,12 @@
-name: WorldLab V12 offline sandbox
+name: WorldLab V12 and V13 offline sandbox
 on:
   push:
     branches: [gpt/worldlab-v01]
     paths:
       - '.github/workflows/worldlab-v12-offline.yml'
       - 'worldlab/v11_delivery/*sandbox_v12.py'
+      - 'worldlab/v11_delivery/*sandbox_v13.py'
+      - 'worldlab/v11_delivery/assignment_e_queries.json'
 permissions:
   contents: read
 jobs:
@@ -23,4 +25,4 @@ jobs:
           python prepare.py
           python deliver.py
           python free_assignment.py
-          python test_sandbox_v12.py
+          python -m unittest test_sandbox_v12 test_sandbox_v13
