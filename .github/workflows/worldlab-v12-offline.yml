@@ -1,0 +1,26 @@
+name: WorldLab V12 offline sandbox
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths:
+      - '.github/workflows/worldlab-v12-offline.yml'
+      - 'worldlab/v11_delivery/*sandbox_v12.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild frozen corpus and verify both interfaces offline
+        working-directory: worldlab/v11_delivery
+        run: |
+          python plan.py
+          python prepare.py
+          python deliver.py
+          python free_assignment.py
+          python test_sandbox_v12.py
