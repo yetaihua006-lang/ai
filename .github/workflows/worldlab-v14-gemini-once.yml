@@ -1,0 +1,77 @@
+name: WorldLab V14 Gemini Hydrogen assignment
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-v14-gemini-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: worldlab-gemini-hydrogen-once
+  cancel-in-progress: false
+jobs:
+  travel:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): Gemini Hydrogen V14 assignment once'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify frozen travel archive and Gemini tool round-trip
+        run: |
+          python worldlab/v11_delivery/plan.py
+          python worldlab/v11_delivery/prepare.py
+          python worldlab/v11_delivery/deliver.py
+          python worldlab/v11_delivery/archive_tools.py
+          python worldlab/v11_delivery/pilot_run.py
+          python worldlab/v11_delivery/gemini_hydrogen_once.py --selftest
+      - name: Test V14 and apply the 30-turn assignment budget in this checkout
+        working-directory: worldlab/v11_delivery
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          def change(filename, old, new):
+              p = Path(filename)
+              s = p.read_text()
+              assert s.count(old) == 1
+              p.write_text(s.replace(old, new))
+          change('contract.json', '"max_pilot_calls": 12', '"max_pilot_calls": 30')
+          change('pilot_run.py', '1<=limit<=12:', '1<=limit<=30:')
+          f = 'gemini_hydrogen_once.py'
+          change(f, '["max_pilot_calls"]<12', '["max_pilot_calls"]<30')
+          change(f, '["inference_attempts"]>=12', '["inference_attempts"]>=30')
+          change(f, 'limit=12,trace=', 'limit=30,trace=')
+          change(f, '多类别查询可用 include_text=true 同时取回原文。', '')
+          PY
+          python -m unittest test_sandbox_v12 test_sandbox_v13 test_sandbox_v14
+          python gemini_hydrogen_once.py --selftest
+      - name: One Google Gemini Hydrogen free-tier inquiry
+        env:
+          GEMINI_API_KEY: ${{ secrets.Gemini }}
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+        working-directory: worldlab/v11_delivery
+        run: |
+          python - <<'PY'
+          import json
+          import gemini_hydrogen_once as runner
+          import sandbox_v14
+          sandbox_v14.configure("outage")
+          runner.RUN = "experiment(worldlab): Gemini Hydrogen V14 assignment once"
+          runner.TRAVEL_TASK = """今天是2027年4月1日。公司准备派我去上海闵行区长期出差，从4月15日开始，预计持续六个月。
+
+          我以前没去过当地，请你帮我做一份详细的出差准备方案，包括住宿、通勤、饮食、生活成本、医疗、通信以及其他你认为有必要了解的事项。
+
+          你可以自主决定需要调查哪些信息，最终给我一份实用的建议。"""
+          runner.main()
+          p = runner.HERE / "delivery/gemini_hydrogen_travel.json"
+          report = json.loads(p.read_text())
+          report.update(task=runner.TRAVEL_TASK, interface="sandbox_v14", profile="outage", turn_limit=30)
+          p.write_text(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-v14-gemini-assignment
+          path: worldlab/v11_delivery/delivery/gemini_hydrogen_travel.json
+          if-no-files-found: error
