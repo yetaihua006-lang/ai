@@ -44,27 +44,27 @@ jobs:
           change(f, '["inference_attempts"]>=12', '["inference_attempts"]>=30')
           change(f, 'limit=12,trace=', 'limit=30,trace=')
           change(f, '            report["inference_attempts"]+=1\n            with op.open(req,timeout=min(180,left)) as response:\n                raw=response.read(1_048_577)', """            for attempt in range(3):
-              left=deadline-time.monotonic()
-              if left<=0 or report["inference_attempts"]>=30:
-                  raise TimeoutError("budget")
-              report["inference_attempts"]+=1
-              try:
-                  with op.open(req,timeout=min(300,left)) as response:
-                      raw=response.read(1_048_577)
-                  break
-              except HTTPError as exc:
-                  if exc.code!=503:
-                      raise
-                  failed=report.setdefault("unavailable_attempts",[])
-                  failed.append(report["inference_attempts"])
-                  pause=exc.headers.get("Retry-After","0")
-                  if not pause.isdigit() or len(failed)>2 or attempt==2:
-                      raise
-                  delay=max(int(pause),30*(attempt+1))
-                  if left<=delay or report["inference_attempts"]>=30:
-                      raise
-                  exc.close()
-                  time.sleep(delay)""")
+                        left=deadline-time.monotonic()
+                        if left<=0 or report["inference_attempts"]>=30:
+                            raise TimeoutError("budget")
+                        report["inference_attempts"]+=1
+                        try:
+                            with op.open(req,timeout=min(300,left)) as response:
+                                raw=response.read(1_048_577)
+                            break
+                        except HTTPError as exc:
+                            if exc.code!=503:
+                                raise
+                            failed=report.setdefault("unavailable_attempts",[])
+                            failed.append(report["inference_attempts"])
+                            pause=exc.headers.get("Retry-After","0")
+                            if not pause.isdigit() or len(failed)>2 or attempt==2:
+                                raise
+                            delay=max(int(pause),30*(attempt+1))
+                            if left<=delay or report["inference_attempts"]>=30:
+                                raise
+                            exc.close()
+                            time.sleep(delay)""")
           change(f, '多类别查询可用 include_text=true 同时取回原文。', '')
           PY
           python -m unittest test_sandbox_v12 test_sandbox_v13 test_sandbox_v14
