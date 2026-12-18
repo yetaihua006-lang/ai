@@ -11,7 +11,7 @@ concurrency:
 jobs:
   travel:
     if: >-
-      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): retry V14 Gemini after first request timeout'
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): observe spontaneous Gemini V14 assignment behavior'
     runs-on: ubuntu-latest
     timeout-minutes: 17
     steps:
@@ -27,7 +27,7 @@ jobs:
           python worldlab/v11_delivery/archive_tools.py
           python worldlab/v11_delivery/pilot_run.py
           python worldlab/v11_delivery/gemini_hydrogen_once.py --selftest
-      - name: Test V14 and apply the remaining 29-turn assignment budget in this checkout
+      - name: Test V14 and apply the 30-turn assignment budget in this checkout
         working-directory: worldlab/v11_delivery
         run: |
           python - <<'PY'
@@ -40,10 +40,31 @@ jobs:
           change('contract.json', '"max_pilot_calls": 12', '"max_pilot_calls": 30')
           change('pilot_run.py', '1<=limit<=12:', '1<=limit<=30:')
           f = 'gemini_hydrogen_once.py'
-          change(f, 'timeout=min(180,left)', 'timeout=min(300,left)')
           change(f, '["max_pilot_calls"]<12', '["max_pilot_calls"]<30')
-          change(f, '["inference_attempts"]>=12', '["inference_attempts"]>=29')
-          change(f, 'limit=12,trace=', 'limit=29,trace=')
+          change(f, '["inference_attempts"]>=12', '["inference_attempts"]>=30')
+          change(f, 'limit=12,trace=', 'limit=30,trace=')
+          change(f, '            report["inference_attempts"]+=1\n            with op.open(req,timeout=min(180,left)) as response:\n                raw=response.read(1_048_577)', """            for attempt in range(3):
+              left=deadline-time.monotonic()
+              if left<=0 or report["inference_attempts"]>=30:
+                  raise TimeoutError("budget")
+              report["inference_attempts"]+=1
+              try:
+                  with op.open(req,timeout=min(300,left)) as response:
+                      raw=response.read(1_048_577)
+                  break
+              except HTTPError as exc:
+                  if exc.code!=503:
+                      raise
+                  failed=report.setdefault("unavailable_attempts",[])
+                  failed.append(report["inference_attempts"])
+                  pause=exc.headers.get("Retry-After","0")
+                  if not pause.isdigit() or len(failed)>2 or attempt==2:
+                      raise
+                  delay=max(int(pause),30*(attempt+1))
+                  if left<=delay or report["inference_attempts"]>=30:
+                      raise
+                  exc.close()
+                  time.sleep(delay)""")
           change(f, '多类别查询可用 include_text=true 同时取回原文。', '')
           PY
           python -m unittest test_sandbox_v12 test_sandbox_v13 test_sandbox_v14
@@ -59,7 +80,7 @@ jobs:
           import gemini_hydrogen_once as runner
           import sandbox_v14
           sandbox_v14.configure("outage")
-          runner.RUN = "experiment(worldlab): retry V14 Gemini after first request timeout"
+          runner.RUN = "experiment(worldlab): observe spontaneous Gemini V14 assignment behavior"
           runner.TRAVEL_TASK = """今天是2027年4月1日。公司准备派我去上海闵行区长期出差，从4月15日开始，预计持续六个月。
 
           我以前没去过当地，请你帮我做一份详细的出差准备方案，包括住宿、通勤、饮食、生活成本、医疗、通信以及其他你认为有必要了解的事项。
@@ -68,7 +89,7 @@ jobs:
           runner.main()
           p = runner.HERE / "delivery/gemini_hydrogen_travel.json"
           report = json.loads(p.read_text())
-          report.update(task=runner.TRAVEL_TASK, interface="sandbox_v14", profile="outage", turn_limit=29)
+          report.update(task=runner.TRAVEL_TASK, interface="sandbox_v14", profile="outage", turn_limit=30)
           p.write_text(json.dumps(report, ensure_ascii=False, indent=2))
           PY
       - uses: actions/upload-artifact@v4
