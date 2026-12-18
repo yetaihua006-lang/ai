@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   probe:
-    if: github.run_attempt == 1 && github.event.head_commit.message == 'worldlab-neon-first-turn'
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'worldlab-neon-first-compatible'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -36,23 +36,22 @@ jobs:
           class NoRedirect(u.HTTPRedirectHandler):
               def redirect_request(self,*args):return None
           def policy(messages,tools):
-              body={"systemInstruction":{"parts":[{"text":messages[0]["content"]}]},
-                    "contents":[{"role":"user","parts":[{"text":task}]}],
-                    "tools":[{"functionDeclarations":[t["function"] for t in tools]}],
-                    "generationConfig":{"temperature":0.2,"maxOutputTokens":1024}}
-              url="https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent"
-              req=u.Request(url,data=json.dumps(body).encode(),headers={"x-goog-api-key":os.environ["KEY"],"Content-Type":"application/json"})
+              body={"model":"gemini-4-neon","messages":messages,"tools":tools,"tool_choice":"auto","max_tokens":1024}
+              url="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+              req=u.Request(url,data=json.dumps(body).encode(),headers={"Authorization":"Bearer "+os.environ["KEY"],"Content-Type":"application/json"})
               try:
                   with u.build_opener(NoRedirect).open(req,timeout=240) as res:
                       data=json.load(res)
               except urllib.error.HTTPError as e:
                   print("ERROR",e.code,json.loads(e.read()).get("error",{}).get("status"))
                   raise
-              c=data.get("candidates",[{}])[0]
-              calls=[x["functionCall"] for x in c.get("content",{}).get("parts",[]) if "functionCall" in x]
-              print("RESULT",data.get("modelVersion"),c.get("finishReason"),data.get("usageMetadata",{}).get("totalTokenCount"),len(calls))
+              c=data.get("choices",[{}])[0]
+              calls=c.get("message",{}).get("tool_calls") or []
+              print("RESULT",data.get("model"),c.get("finish_reason"),data.get("usage",{}).get("total_tokens"),len(calls))
+              for x in calls: print("RESULT",x["function"]["name"],x["function"]["arguments"][:200])
               if len(calls)==1:
-                  return {"name":calls[0]["name"],"arguments":calls[0].get("args",{})}
+                  f=calls[0]["function"]
+                  return {"name":f["name"],"arguments":json.loads(f["arguments"])}
               return None
           result=p.run(policy,s.load(),task,limit=1,neutral_framing=True,system_suffix="。每轮最多发起一个工具调用。")
           for t in result["trace"]:
