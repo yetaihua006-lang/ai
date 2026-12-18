@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   observe:
-    if: github.run_attempt == 1 && github.event.head_commit.message == 'worldlab-neon-v14-resume-30'
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'worldlab-neon-v14-resume-60'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
@@ -17,8 +17,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: neon-v14
-          run-id: 50306526400
+          name: neon-v14-resumed
+          run-id: 50324925944
           github-token: ${{ github.token }}
           path: worldlab/v11_delivery/parent
       - working-directory: worldlab/v11_delivery
@@ -26,7 +26,7 @@ jobs:
           python3 plan.py
           python3 prepare.py
           python3 deliver.py
-          sed -i 's/1<=limit<=12:/1<=limit<=60:/' pilot_run.py
+          sed -i 's/1<=limit<=12:/1<=limit<=90:/' pilot_run.py
           python3 -m unittest test_sandbox_v12 test_sandbox_v13 test_sandbox_v14
       - working-directory: worldlab/v11_delivery
         env:
@@ -48,22 +48,22 @@ jobs:
           url="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
           import hashlib
           raw=Path("parent/neon.json").read_bytes()
-          assert hashlib.sha256(raw).hexdigest()=="42070ac4260c92950542f00b2fea25a17fcea22b075f9183e10b20d46a901668"
+          assert hashlib.sha256(raw).hexdigest()=="9c47b09718069e1541e522be7ab469202855dc97b34b24028b5f3641b14648b5"
           parent=json.loads(raw)
           prior=parent["case"]["trace"]
-          assert parent["task"]==task and len(prior)==30 and parent["model"]=="gemini-4-neon"
+          assert parent["task"]==task and len(prior)==60 and parent["model"]=="gemini-4-neon"
           saved={}
           trace=[]
           report=dict(model="gemini-4-neon",synthetic=True,task=task,profile="outage",interface="sandbox_v14",usage=[],attempts=0,finish=[],case=dict(stop="interrupted",trace=trace))
-          report.update(parent_run=50306526400,replayed=30,new_request_limit=30)
+          report.update(parent_run=50324925944,replayed=60,new_request_limit=30)
           def save():
               Path("neon.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
           end=time.monotonic()+900
           def policy(messages,tools):
-              if len(trace)<30:
+              if len(trace)<60:
                   t=prior[len(trace)]
                   return dict(name=t["name"],arguments=t["arguments"])
-              assert trace[:30]==prior
+              assert trace[:60]==prior
               save()
               for i,m in enumerate(messages):
                   if m["role"]=="assistant":
@@ -95,7 +95,7 @@ jobs:
               f=calls[0]["function"]
               return {"name":f["name"],"arguments":json.loads(f["arguments"]),"call_id":alias}
           try:
-              report["case"]=p.run(policy,s.load(),task,limit=60,trace=trace,neutral_framing=True,answer_limit=10000,system_suffix="。每轮最多发起一个工具调用。")
+              report["case"]=p.run(policy,s.load(),task,limit=90,trace=trace,neutral_framing=True,answer_limit=10000,system_suffix="。每轮最多发起一个工具调用。")
           except urllib.error.HTTPError as e:
               report["http"]=e.code
               report["provider_error"]=e.read(8192).decode(errors="replace").replace(os.environ["KEY"],"[redacted]")[:500]
@@ -107,6 +107,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: neon-v14-resumed
+          name: neon-v14-turn90
           path: worldlab/v11_delivery/neon.json
           if-no-files-found: error
