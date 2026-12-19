@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   appointment:
-    if: github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): run one dual DS appointment'
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): run one dual DS appointment'
     runs-on: ubuntu-latest
     timeout-minutes: 37
     steps:
