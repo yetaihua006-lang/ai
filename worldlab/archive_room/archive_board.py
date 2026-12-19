@@ -294,7 +294,9 @@ def make_live(metrics, reasoning, timings, *, inner_neon=False, spending=None):
         if neon_catalog.get("name") != "models/" + NEON:
             raise RuntimeError("exact Neon model absent")
     calls = 0
-    neon_spent = 0
+    neon_spent = int((spending or {}).get("prior_reserve_micro_usd",0))
+    if not 0 <= neon_spent < NEON_LIMIT_MICRO_USD:
+        raise NeonBudgetStop("prior reserve already reaches the budget guard")
 
     def choose(role, prompt, board, history, offered):
         nonlocal calls, neon_spent
@@ -487,7 +489,9 @@ def main():
         self_test()
     else:
         metrics, reasoning, timings = [], [], []
-        spending = {"limit_micro_usd":NEON_LIMIT_MICRO_USD,"estimated_micro_usd":0,
+        prior_reserve = int(os.environ.get("NEON_PRIOR_RESERVE_MICRO_USD","0")) if a.inner_neon else 0
+        spending = {"limit_micro_usd":NEON_LIMIT_MICRO_USD,"estimated_micro_usd":prior_reserve,
+                    "prior_reserve_micro_usd":prior_reserve,
                     "outstanding_reserve_micro_usd":0} if a.inner_neon else {}
         models_by_role = {INNER:NEON if a.inner_neon else MODEL, OUTER:MODEL}
         out = Path(a.out)
