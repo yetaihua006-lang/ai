@@ -34,13 +34,15 @@ jobs:
         with:
           python-version: '3.11'
       - name: Run the bounded fictional conversation
-        if: github.event.head_commit.message == 'experiment(worldlab): start fictional archive board once'
+        if: >-
+          github.event.head_commit.message == 'experiment(worldlab): start fictional archive board once'
         env:
           WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
           AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
         run: python worldlab/archive_room/archive_board.py --live
       - name: Run the bounded Neon and DeepSeek conversation
-        if: github.event.head_commit.message == 'experiment(worldlab): run Neon inside the archive board once'
+        if: >-
+          github.event.head_commit.message == 'experiment(worldlab): run Neon inside the archive board once'
         env:
           WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
           AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
