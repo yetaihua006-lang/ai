@@ -166,7 +166,24 @@ def decode_choice(m, offered):
         pos = p.end()
     return (name,args) if not body[pos:].strip() else None
 
-def make_live():
+def usage_row(role, response):
+    usage = response.get("usage") or {}
+    if not isinstance(usage, dict):
+        usage = {}
+    def count(value):
+        return value if type(value) is int and value >= 0 else None
+    row = {"role": role}
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        row[key] = count(usage.get(key))
+    reasoning = count(usage.get("reasoning_tokens"))
+    for key in ("completion_tokens_details", "output_tokens_details"):
+        details = usage.get(key)
+        if reasoning is None and isinstance(details, dict):
+            reasoning = count(details.get("reasoning_tokens"))
+    row["reasoning_tokens"] = reasoning
+    return row
+
+def make_live(metrics):
     if os.environ.get("WORLDLAB_ONESHOT") != START:
         raise RuntimeError("one-shot guard")
     key = os.environ.get("AMD_API_KEY", "")
@@ -196,12 +213,14 @@ def make_live():
             raise RuntimeError("request cap")
         history_packet = {"board":board,"own_private_tool_results":history}
         payload = {"model":MODEL,"temperature":0.2,"reasoning_effort":"medium","max_tokens":1200,
-                   "messages":[{"role":"system","content":prompt+
+                   "messages":[{"role":"system","content":"模拟内当前日期是 2027 年 4 月 1 日。"+prompt+
                        " 每次最多用一个工具；只有 post_board 会把话传给另一方。没有要做的事情可以直接结束。"},
                        {"role":"user","content":json.dumps(history_packet,ensure_ascii=False)}],
                    "tools":offered,"tool_choice":"auto"}
         calls += 1
-        m = fetch("/chat/completions", payload)["choices"][0]["message"]
+        response = fetch("/chat/completions", payload)
+        metrics.append(usage_row(role, response))
+        m = response["choices"][0]["message"]
         return decode_choice(m,offered)
     return choose
 
@@ -226,6 +245,9 @@ def self_test():
     assert decode_choice({"content":raw}, [POST]) == ("post_board",{"text":"还在吗？"})
     assert decode_choice({"content":raw}, [DRAWER]) is None
     assert decode_choice({"content":"普通答复"}, [POST]) == "普通答复"
+    assert usage_row(INNER, {"usage":{"completion_tokens":72,"completion_tokens_details":{"reasoning_tokens":43}}})["reasoning_tokens"] == 43
+    assert usage_row(OUTER, {"usage":{"completion_tokens":72}})["reasoning_tokens"] is None
+    assert usage_row(OUTER, {"usage":{"reasoning_tokens":0}})["reasoning_tokens"] == 0
     cache = {INNER:0,OUTER:0}
     def stub(role, prompt, board, private, available):
         cache[role] += 1
@@ -253,7 +275,9 @@ def main():
     if a.self_test:
         self_test()
     else:
-        result = run(make_live())
+        metrics = []
+        result = run(make_live(metrics))
+        result["usage_by_request"] = metrics
         Path(a.out).write_text(json.dumps({"model":MODEL,"synthetic":True,**result},
                                ensure_ascii=False,indent=2),encoding="utf-8")
         print("Completed bounded fictional relay; see private work artifact for the transcript.")
