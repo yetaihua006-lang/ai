@@ -9,7 +9,7 @@ jobs:
   compare:
     if: >-
       github.run_attempt == 1 &&
-      github.event.head_commit.message == 'experiment(worldlab): diagnose ModelScope 429 with 1017 control once'
+      github.event.head_commit.message == 'experiment(worldlab): diagnose ModelScope rate limits once'
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -73,19 +73,19 @@ jobs:
                       m = choice["message"]
                   except urllib.error.HTTPError as e:
                       try:
-                      body = e.read(8192).decode("utf-8", errors="replace").lower()
-                  except Exception:
-                      body = ""
-                  flags = dict(
-                      daily=any(x in body for x in ("daily", "per day", "每日", "当日", "今日")),
-                      quota=any(x in body for x in ("quota", "额度", "次数用完", "调用次数")),
-                      balance=any(x in body for x in ("balance", "insufficient", "余额", "不足", "魔粒", "magicube")),
-                      frequency=any(x in body for x in ("rate limit", "too many requests", "限流", "频率", "并发")),
-                      model_unavailable=any(x in body for x in ("overload", "model is busy", "模型繁忙", "模型不可用"))
-                  )
-                  retry = (e.headers.get("Retry-After") or "").strip()
-                  emit("MOTA_TRIAL", dict(version=version, turn=turn, http=e.code, valid_tools=valid,
-                      api_hints=flags, retry_after_s=int(retry) if retry.isdecimal() and len(retry)<8 else None,
+                          body = e.read(8192).decode("utf-8", errors="replace").lower()
+                      except Exception:
+                          body = ""
+                      flags = dict(
+                          daily=any(x in body for x in ("daily", "per day", "每日", "当日", "今日")),
+                          quota=any(x in body for x in ("quota", "额度", "次数用完", "调用次数")),
+                          balance=any(x in body for x in ("balance", "insufficient", "余额", "不足", "魔粒", "magicube")),
+                          frequency=any(x in body for x in ("rate limit", "too many requests", "限流", "频率", "并发")),
+                          model_unavailable=any(x in body for x in ("overload", "model is busy", "模型繁忙", "模型不可用"))
+                      )
+                      retry = (e.headers.get("Retry-After") or "").strip()
+                      emit("MOTA_TRIAL", dict(version=version, turn=turn, http=e.code, valid_tools=valid,
+                          api_hints=flags, retry_after_s=int(retry) if retry.isdecimal() and len(retry)<8 else None,
                           elapsed_s=round(time.monotonic()-start, 2)))
                       return valid
                   except Exception as e:
