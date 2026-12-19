@@ -200,6 +200,10 @@ def usage_row(role, response):
     row["reasoning_tokens"] = reasoning
     return row
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
 def make_live(metrics, reasoning, timings):
     if os.environ.get("WORLDLAB_ONESHOT") != START:
         raise RuntimeError("one-shot guard")
@@ -312,7 +316,40 @@ def self_test():
         assert last["requests"] == 2 and len(last["board"]) == 3
         assert last["board"][-1]["text"] == "收到一条新的归档回执。"
         assert last["error_type"] == "TimeoutError"
-    print("PASS: split roles, board-only exterior, scripted branches, request cap and partial trace after timeout")
+    # Exercise the actual launch/preflight path with a fully local fake transport.
+    from unittest.mock import patch
+    requested = []
+    class Reply:
+        def __init__(self, value):
+            self.value = value
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self, n):
+            return json.dumps(self.value).encode()
+    class LocalOpener:
+        def open(self, req, timeout):
+            route = req.full_url.removeprefix(BASE)
+            requested.append((route,timeout))
+            if route == "/usage":
+                return Reply({"daily_cost_remaining_usd":0.5})
+            if route == "/models":
+                return Reply({"data":[{"id":MODEL}]})
+            assert route == "/chat/completions"
+            assert json.loads(req.data)["model"] == MODEL
+            return Reply({"choices":[{"message":{"content":"离线测试。","reasoning":"合成测试文本。"}}],
+                          "usage":{"completion_tokens":3}})
+    m, r, t = [], [], []
+    factory = lambda handler: LocalOpener() if isinstance(handler, NoRedirect) else None
+    with patch.dict(os.environ, {"WORLDLAB_ONESHOT":START, "AMD_API_KEY":"rc-fictional-unit-test"}):
+        with patch(__name__+".build_opener", side_effect=factory):
+            choose = make_live(m,r,t)
+            assert choose(INNER,"离线测试",[],[],[POST]) == "离线测试。"
+    assert requested[:2] == [("/usage",35), ("/models",35)]
+    assert requested[2] == ("/chat/completions",MODEL_TIMEOUT)
+    assert len(m) == len(r) == len(t) == 1 and t[0]["status"] == "returned"
+    print("PASS: split roles, board only, cue branches, partial trace on timeout and mocked provider startup")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
