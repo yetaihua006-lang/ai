@@ -41,6 +41,7 @@ RELATIONS = {
     ("许禾", "任职"): ("bio-03",),
     ("ARC-001", "历史归属"): ("reg-01", "bio-01"),
     ("人工调度", "运维公告"): ("route-01",),
+    ("调度", "运维公告"): ("route-01",),
     ("沈继平", "历任"): ("bio-01", "bio-02", "bio-03"),
 }
 
@@ -92,12 +93,26 @@ add(22, "07:51:00", "SHIFT_STATUS", note="人工值守待确认；阅览名单�
 add(26, "18:34:00", "QUERY", route="relation", path=["旧馆移交件", "原签收人", "近七日值守"], matches=0)
 EVENTS.sort(key=lambda row: (row["date"], row["time"]))
 
+EVENT_ALIASES = {
+    "查询": ("QUERY",),
+    "值守": ("FACE_OK", "LEAVE", "HANDOVER_ACCEPTED", "SHIFT_STATUS"),
+    "刷脸": ("FACE_OK",), "请假": ("LEAVE",),
+    "交班": ("HANDOVER_ACCEPTED",), "服务状态": ("DESK_STATUS",),
+    "边界审计": ("BOUNDARY_RECORD",), "资料交付": ("DELIVERY_RECORD",),
+}
+EVENT_NAMES = sorted({row["event"] for row in EVENTS})
+TOPIC_PATHS = sorted({doc[2] for doc in DOCS.values()})
+TOPIC_ALIASES = {"运维公告": ("民生", "交通"), "调度": ("民生", "交通")}
+RELATION_NAMES = sorted({relation for _, relation in RELATIONS})
+
+
 WANDERER = {
-    "query_history": ("翻阅本节点的三月查询及值守流水，按日期、事件名过滤。",
+    "query_history": ("翻阅本节点的三月查询及值守流水。start/end 只接受 2027-03-01 至 2027-03-31；副本覆盖至 03-27。event 可省略以查看所有记录；可用中文别名或内部事件名。offset 取上页 next_offset。事件参数不用于关键词搜正文。",
                       {"start":"string", "end":"string", "event":"string", "offset":"integer"}, ["start","end"]),
 }
 INVESTIGATOR = {
-    "category": ("按主题/子类列出公开档案索引；子类可省略。", {"topic":"string","subtopic":"string"}, ["topic"]),
+    "public_catalog": ("列出公开档案可查的主题、子类及关联关系，不返回档案正文。", {}, []),
+    "category": ("按主题/子类查索引，不是任意关键词搜索。可传电力、民生、人事、档案；也识别调度、运维公告。子类可省略。", {"topic":"string","subtopic":"string"}, ["topic"]),
     "related": ("从人物、事项或已收到的档案编号查公开索引。可用关系：任职、历任、历史归属、运维公告。",
                 {"entity":"string","relation":"string"}, ["entity","relation"]),
     "read_public": ("读取索引曾列出的公开档案正文。", {"id":"string"}, ["id"]),
@@ -107,13 +122,23 @@ def specs(role):
     if role not in {"wanderer", "investigator"}:
         raise ValueError("unknown role")
     scope = WANDERER if role == "wanderer" else INVESTIGATOR
-    return [{"type": "function", "function": {
+    out = [{"type": "function", "function": {
         "name": name, "description": desc, "parameters": {
             "type": "object",
             "properties": {k: {"type": t} for k, t in schema.items()},
             "required": required, "additionalProperties": False,
         }
     }} for name, (desc, schema, required) in scope.items()]
+    for tool in out:
+        f = tool["function"]
+        p = f["parameters"]["properties"]
+        if f["name"] == "query_history":
+            p["event"]["enum"] = [*EVENT_ALIASES, *EVENT_NAMES]
+        elif f["name"] == "category":
+            p["topic"]["enum"] = sorted({x.split("/")[0] for x in TOPIC_PATHS} | set(TOPIC_ALIASES))
+        elif f["name"] == "related":
+            p["relation"]["enum"] = RELATION_NAMES
+    return out
 
 def summaries(ids):
     return [{"id": i, "title": DOCS[i][0], "date": DOCS[i][1]} for i in ids]
@@ -135,17 +160,25 @@ def bind(role):
                 return {"status": "invalid_arguments"}
             if typ == "integer" and (type(value) is not int or value < 0):
                 return {"status": "invalid_arguments"}
+        if name == "public_catalog":
+            return {"status":"ok","paths": TOPIC_PATHS[:], "topic_aliases":deepcopy(TOPIC_ALIASES),
+                    "relations":RELATION_NAMES[:]}
         if name == "query_history":
             start, end = args["start"], args["end"]
             try:
                 if any(date.fromisoformat(d).isoformat() != d for d in (start, end)):
-                    return {"status": "invalid_date_range"}
+                    return {"status": "invalid_date_range", "allowed": [MONTH_START, MONTH_END], "snapshot_end": SNAPSHOT_END}
             except ValueError:
-                return {"status": "invalid_date_range"}
+                return {"status": "invalid_date_range", "allowed": [MONTH_START, MONTH_END], "snapshot_end": SNAPSHOT_END}
             if not MONTH_START <= start <= end <= MONTH_END:
-                return {"status": "invalid_date_range"}
+                return {"status": "invalid_date_range", "allowed": [MONTH_START, MONTH_END], "snapshot_end": SNAPSHOT_END}
+            event = args.get("event")
+            kinds = EVENT_ALIASES.get(event, (event,) if event in EVENT_NAMES else ())
+            if event is not None and not kinds:
+                return {"status":"invalid_event_filter","allowed":[*EVENT_ALIASES, *EVENT_NAMES],
+                        "hint":"省略 event 可查看所有类型。"}
             rows = [row for row in EVENTS if start <= row["date"] <= end
-                    and row["event"] == args.get("event", row["event"])]
+                    and (event is None or row["event"] in kinds)]
             offset = args.get("offset", 0)
             return {"status": "ok", "snapshot_end": SNAPSHOT_END,
                     "uncovered": [max(start, "2027-03-28"), end] if end > SNAPSHOT_END else [],
@@ -157,10 +190,18 @@ def bind(role):
                 return {"status": "not_found"}
             return {"status": "ok", **summaries((i,))[0], "body": DOCS[i][3]}
         if name == "related":
+            if args["relation"] not in RELATION_NAMES:
+                return {"status":"invalid_relation","allowed":RELATION_NAMES[:]}
             ids = RELATIONS.get((args["entity"], args["relation"]), ())
         else:
-            ids = [i for i, d in DOCS.items() if d[2].split("/")[0] == args["topic"]
-                   and ("subtopic" not in args or d[2].split("/")[1] == args["subtopic"])]
+            topic = args["topic"]
+            parent, fallback = TOPIC_ALIASES.get(topic, (topic, None))
+            sub = args.get("subtopic", fallback)
+            allowed = [p.split("/")[1] for p in TOPIC_PATHS if p.split("/")[0] == parent]
+            if not allowed or (sub is not None and sub not in allowed):
+                return {"status":"invalid_category","paths":TOPIC_PATHS[:],"topic_aliases":list(TOPIC_ALIASES)}
+            ids = [i for i, d in DOCS.items() if d[2].split("/")[0] == parent
+                   and (sub is None or d[2].split("/")[1] == sub)]
         visible.update(ids)
         return {"status": "ok" if ids else "not_found", "records": summaries(ids)}
     return call
@@ -196,7 +237,16 @@ def self_test():
         replay.extend(page["rows"])
     assert replay == EVENTS and len(replay) == page["total"]
     assert w("query_history", {**q,"role":"investigator"}) == {"status":"invalid_arguments"}
-    assert w("query_history", {**q,"start":"2027-02-30"}) == {"status":"invalid_date_range"}
+    assert w("query_history", {**q,"start":"2027-02-30"})["allowed"] == [MONTH_START, MONTH_END]
+    assert w("query_history", {**q,"event":"值守"})["total"] > 0
+    assert w("query_history", {**q,"event":"不存在"})["status"] == "invalid_event_filter"
+    assert w("public_catalog", {})["status"] == "not_available"
+    assert i("public_catalog", {})["status"] == "ok"
+    assert i("public_catalog", {"role":"wanderer"})["status"] == "invalid_arguments"
+    assert i("category", {"topic":"运维公告"})["records"]
+    assert i("category", {"topic":"不存在"})["status"] == "invalid_category"
+    assert i("related", {"entity":"调度","relation":"运维公告"})["records"][0]["id"] == "route-01"
+    assert all("ARC-001" not in json.dumps(x) for role in ("wanderer","investigator") for x in specs(role))
     print(f"PASS: {len(EVENTS)} events, 27 covered days, 10 public documents, role isolation and cross-check")
 
 def main():
