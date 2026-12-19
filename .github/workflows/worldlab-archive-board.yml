@@ -65,3 +65,5 @@ jobs:
 # Speaker-identity comparison; current archive and model settings retained.
 
 # One longer-wait run with per-turn checkpoints; scene and prompts unchanged.
+
+# Continue the previously authorized run after the zero-request startup failure.
