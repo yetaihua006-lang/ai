@@ -1,0 +1,43 @@
+name: WorldLab fictional archive board
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths:
+      - '.github/workflows/worldlab-archive-board.yml'
+permissions:
+  contents: read
+concurrency:
+  group: worldlab-amd-archive-once
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python worldlab/archive_room/archive_room.py --self-test
+          python worldlab/archive_room/archive_board.py --self-test
+  fictional-board:
+    needs: offline
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): start fictional archive board once'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run the bounded fictional conversation
+        env:
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+        run: python worldlab/archive_room/archive_board.py --live
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-fictional-archive-board
+          path: archive_board_result.json
+          if-no-files-found: error
