@@ -46,7 +46,8 @@ jobs:
         env:
           WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
           AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
-          NEON_API_KEY: ${{ secrets.Gemini }}
+          NEON_API_KEY: ${{ secrets.GEMINI_MONEY }}
+          NEON_PRIOR_RESERVE_MICRO_USD: "85770"
         run: python worldlab/archive_room/archive_board.py --live --inner-neon
       - uses: actions/upload-artifact@v4
         if: ${{ always() && hashFiles('archive_board_result.json') != '' }}
