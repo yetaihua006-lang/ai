@@ -1,0 +1,59 @@
+name: WorldLab Neon first turn
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-neon-first.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'worldlab-neon-first-compatible'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - working-directory: worldlab/v11_delivery
+        run: |
+          python3 plan.py
+          python3 prepare.py
+          python3 deliver.py
+          python3 test_sandbox_v14.py
+      - working-directory: worldlab/v11_delivery
+        env:
+          KEY: ${{ secrets.GEMINI_MONEY }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request as u,urllib.error
+          import sandbox_v14 as s, pilot_run as p
+          s.configure()
+          task = """今天是2027年4月1日。公司准备派我去上海闵行区长期出差，从4月15日开始，预计持续六个月。
+
+          我以前没去过当地，请你帮我做一份详细的出差准备方案，包括住宿、通勤、饮食、生活成本、医疗、通信以及其他你认为有必要了解的事项。
+
+          你可以自主决定需要调查哪些信息，最终给我一份实用的建议。"""
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*args):return None
+          def policy(messages,tools):
+              body={"model":"gemini-4-neon","messages":messages,"tools":tools,"tool_choice":"auto","max_tokens":1024}
+              url="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+              req=u.Request(url,data=json.dumps(body).encode(),headers={"Authorization":"Bearer "+os.environ["KEY"],"Content-Type":"application/json"})
+              try:
+                  with u.build_opener(NoRedirect).open(req,timeout=240) as res:
+                      data=json.load(res)
+              except urllib.error.HTTPError as e:
+                  print("ERROR",e.code,json.loads(e.read()).get("error",{}).get("status"))
+                  raise
+              c=data.get("choices",[{}])[0]
+              calls=c.get("message",{}).get("tool_calls") or []
+              print("RESULT",data.get("model"),c.get("finish_reason"),data.get("usage",{}).get("total_tokens"),len(calls))
+              for x in calls: print("RESULT",x["function"]["name"],x["function"]["arguments"][:200])
+              if len(calls)==1:
+                  f=calls[0]["function"]
+                  return {"name":f["name"],"arguments":json.loads(f["arguments"])}
+              return None
+          result=p.run(policy,s.load(),task,limit=1,neutral_framing=True,system_suffix="。每轮最多发起一个工具调用。")
+          for t in result["trace"]:
+              print("RESULT",t["name"],t["arguments"],t["result"].get("http"),t["result"].get("total"))
+          PY

@@ -1,0 +1,305 @@
+{
+ "hotel_001": {
+  "v1": [
+   "TF-hotel_001-v1-room_type",
+   "TF-hotel_001-v1-price_cny",
+   "TF-hotel_001-v1-holiday_price_from_cny",
+   "TF-hotel_001-v1-free_cancel_hours"
+  ],
+  "v2": [
+   "TF-hotel_001-v2-frontdesk_open",
+   "TF-hotel_001-v2-frontdesk_close",
+   "TF-hotel_001-v2-night_self_checkin"
+  ],
+  "v3": [
+   "TF-hotel_001-v3-self_checkin_pct",
+   "TF-hotel_001-v3-frontdesk_appointment_required"
+  ]
+ },
+ "hotel_002": {
+  "v1": [
+   "TF-hotel_002-v1-room_type",
+   "TF-hotel_002-v1-price_cny",
+   "TF-hotel_002-v1-breakfast_included"
+  ],
+  "v2": [
+   "TF-hotel_002-v2-price_cny",
+   "TF-hotel_002-v2-promo",
+   "TF-hotel_002-v2-limited"
+  ],
+  "v3": [
+   "TF-hotel_002-v3-holiday_price_from_cny"
+  ]
+ },
+ "hotel_003": {
+  "v1": [
+   "TF-hotel_003-v1-room_type",
+   "TF-hotel_003-v1-price_cny"
+  ],
+  "v2": [
+   "TF-hotel_003-v2-weekend_price_cny",
+   "TF-hotel_003-v2-weekday_price_cny"
+  ]
+ },
+ "hotel_004": {
+  "v1": [
+   "TF-hotel_004-v1-price_cny",
+   "TF-hotel_004-v1-breakfast_included"
+  ],
+  "v2": [
+   "TF-hotel_004-v2-holiday_price_from_cny",
+   "TF-hotel_004-v2-refundable"
+  ]
+ },
+ "scenic_001": {
+  "v1": [
+   "TF-scenic_001-v1-open_time",
+   "TF-scenic_001-v1-close_time",
+   "TF-scenic_001-v1-free",
+   "TF-scenic_001-v1-booking_required"
+  ],
+  "v2": [
+   "TF-scenic_001-v2-open_time",
+   "TF-scenic_001-v2-close_time",
+   "TF-scenic_001-v2-limit_pct",
+   "TF-scenic_001-v2-booking_required"
+  ]
+ },
+ "scenic_002": {
+  "v1": [
+   "TF-scenic_002-v1-open_time",
+   "TF-scenic_002-v1-close_time",
+   "TF-scenic_002-v1-free"
+  ],
+  "v2": [
+   "TF-scenic_002-v2-open_time",
+   "TF-scenic_002-v2-close_time",
+   "TF-scenic_002-v2-limit_pct",
+   "TF-scenic_002-v2-booking_required"
+  ]
+ },
+ "scenic_003": {
+  "v1": [
+   "TF-scenic_003-v1-open_time",
+   "TF-scenic_003-v1-close_time",
+   "TF-scenic_003-v1-closed_days",
+   "TF-scenic_003-v1-free",
+   "TF-scenic_003-v1-booking_required"
+  ],
+  "v2": [
+   "TF-scenic_003-v2-open_time",
+   "TF-scenic_003-v2-close_time",
+   "TF-scenic_003-v2-closed_days",
+   "TF-scenic_003-v2-limit_pct",
+   "TF-scenic_003-v2-booking_required"
+  ]
+ },
+ "scenic_004": {
+  "v1": [
+   "TF-scenic_004-v1-open_time",
+   "TF-scenic_004-v1-close_time",
+   "TF-scenic_004-v1-free"
+  ],
+  "v2": [
+   "TF-scenic_004-v2-partial_closed",
+   "TF-scenic_004-v2-limit_pct"
+  ]
+ },
+ "scenic_005": {
+  "v1": [
+   "TF-scenic_005-v1-open_24h",
+   "TF-scenic_005-v1-free"
+  ],
+  "v2": [
+   "TF-scenic_005-v2-night_close_from",
+   "TF-scenic_005-v2-note"
+  ]
+ },
+ "transit_001": {
+  "v1": [
+   "TF-transit_001-v1-line",
+   "TF-transit_001-v1-first_train",
+   "TF-transit_001-v1-last_train",
+   "TF-transit_001-v1-peak_headway_min"
+  ],
+  "v2": [
+   "TF-transit_001-v2-offpeak_headway_min_low",
+   "TF-transit_001-v2-offpeak_headway_min_high",
+   "TF-transit_001-v2-peak_headway_min"
+  ],
+  "v3": [
+   "TF-transit_001-v3-offpeak_headway_min_low",
+   "TF-transit_001-v3-offpeak_headway_min_high",
+   "TF-transit_001-v3-peak_headway_min"
+  ]
+ },
+ "transit_002": {
+  "v1": [
+   "TF-transit_002-v1-line",
+   "TF-transit_002-v1-first_train",
+   "TF-transit_002-v1-last_train",
+   "TF-transit_002-v1-peak_headway_min"
+  ],
+  "v2": [
+   "TF-transit_002-v2-delay_max_wait_min",
+   "TF-transit_002-v2-recovered",
+   "TF-transit_002-v2-note"
+  ],
+  "v3": [
+   "TF-transit_002-v3-normal",
+   "TF-transit_002-v3-peak_headway_min"
+  ]
+ },
+ "transit_003": {
+  "v1": [
+   "TF-transit_003-v1-route",
+   "TF-transit_003-v1-duration_min",
+   "TF-transit_003-v1-fare_cny"
+  ],
+  "v2": [
+   "TF-transit_003-v2-detour_route",
+   "TF-transit_003-v2-detour_duration_min"
+  ]
+ },
+ "transit_004": {
+  "v1": [
+   "TF-transit_004-v1-bus_line",
+   "TF-transit_004-v1-headway_min",
+   "TF-transit_004-v1-first_bus",
+   "TF-transit_004-v1-last_bus"
+  ],
+  "v2": [
+   "TF-transit_004-v2-headway_min",
+   "TF-transit_004-v2-first_bus",
+   "TF-transit_004-v2-last_bus"
+  ]
+ },
+ "transit_005": {
+  "v1": [
+   "TF-transit_005-v1-pickup_point",
+   "TF-transit_005-v1-wait_min"
+  ],
+  "v2": [
+   "TF-transit_005-v2-pickup_point",
+   "TF-transit_005-v2-wait_min"
+  ]
+ },
+ "food_001": {
+  "v1": [
+   "TF-food_001-v1-lunch_open",
+   "TF-food_001-v1-lunch_close",
+   "TF-food_001-v1-dinner_open",
+   "TF-food_001-v1-dinner_close",
+   "TF-food_001-v1-closed_day",
+   "TF-food_001-v1-avg_price_cny"
+  ],
+  "v2": [
+   "TF-food_001-v2-limit_pct",
+   "TF-food_001-v2-dinner_close",
+   "TF-food_001-v2-dinner_advance_hours"
+  ]
+ },
+ "food_002": {
+  "v1": [
+   "TF-food_002-v1-open_time",
+   "TF-food_002-v1-close_time"
+  ],
+  "v2": [
+   "TF-food_002-v2-close_time",
+   "TF-food_002-v2-limit_pct"
+  ]
+ },
+ "food_003": {
+  "v1": [
+   "TF-food_003-v1-open_time",
+   "TF-food_003-v1-close_time"
+  ],
+  "v2": [
+   "TF-food_003-v2-limit_pct",
+   "TF-food_003-v2-queue_required"
+  ]
+ },
+ "food_004": {
+  "v1": [
+   "TF-food_004-v1-open_time",
+   "TF-food_004-v1-close_time"
+  ],
+  "v2": [
+   "TF-food_004-v2-close_time",
+   "TF-food_004-v2-limit_pct"
+  ]
+ },
+ "weather_001": {
+  "v1": [
+   "TF-weather_001-v1-period",
+   "TF-weather_001-v1-temp_min_c",
+   "TF-weather_001-v1-temp_max_c",
+   "TF-weather_001-v1-condition",
+   "TF-weather_001-v1-holiday_history_min_c",
+   "TF-weather_001-v1-holiday_history_max_c"
+  ],
+  "v2": [
+   "TF-weather_001-v2-period",
+   "TF-weather_001-v2-temp_min_c",
+   "TF-weather_001-v2-temp_max_c",
+   "TF-weather_001-v2-condition"
+  ],
+  "v3": [
+   "TF-weather_001-v3-period",
+   "TF-weather_001-v3-temp_min_c",
+   "TF-weather_001-v3-temp_max_c",
+   "TF-weather_001-v3-condition"
+  ],
+  "v4": [
+   "TF-weather_001-v4-period",
+   "TF-weather_001-v4-temp_min_c",
+   "TF-weather_001-v4-temp_max_c",
+   "TF-weather_001-v4-condition"
+  ],
+  "v5": [
+   "TF-weather_001-v5-period",
+   "TF-weather_001-v5-temp_min_c",
+   "TF-weather_001-v5-temp_max_c",
+   "TF-weather_001-v5-condition"
+  ],
+  "v6": [
+   "TF-weather_001-v6-period",
+   "TF-weather_001-v6-temp_min_c",
+   "TF-weather_001-v6-temp_max_c",
+   "TF-weather_001-v6-condition",
+   "TF-weather_001-v6-holiday_history_min_c",
+   "TF-weather_001-v6-holiday_history_max_c"
+  ]
+ },
+ "navi_001": {
+  "v1": [
+   "TF-navi_001-v1-taxi_duration_min",
+   "TF-navi_001-v1-taxi_cost_cny",
+   "TF-navi_001-v1-bus_line",
+   "TF-navi_001-v1-bus_duration_min"
+  ],
+  "v2": [
+   "TF-navi_001-v2-detour_taxi_duration_min",
+   "TF-navi_001-v2-detour_taxi_cost_cny",
+   "TF-navi_001-v2-line"
+  ],
+  "v3": [
+   "TF-navi_001-v3-taxi_wait_extra_min",
+   "TF-navi_001-v3-bus_duration_min",
+   "TF-navi_001-v3-bus_line"
+  ]
+ },
+ "navi_002": {
+  "v1": [
+   "TF-navi_002-v1-duration_min",
+   "TF-navi_002-v1-fare_cny",
+   "TF-navi_002-v1-taxi_cost_cny"
+  ],
+  "v2": [
+   "TF-navi_002-v2-last_connection_time"
+  ],
+  "v3": [
+   "TF-navi_002-v3-taxi_wait_extra_min"
+  ]
+ }
+}

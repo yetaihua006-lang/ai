@@ -1,0 +1,38 @@
+name: WorldLab finish saved May travel brief
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-may-finish-once.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: worldlab-amd-archive-once
+  cancel-in-progress: false
+jobs:
+  finish:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): finish May brief from the saved evidence'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: worldlab-may-travel-single-run
+          run-id: 50114383354
+          github-token: ${{ github.token }}
+          path: saved_may
+      - name: Finish the brief from saved tool evidence
+        env:
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+        run: python worldlab/v11_delivery/amd_archive_once.py --finish-travel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-may-travel-finished
+          path: worldlab/v11_delivery/delivery/amd_travel_finish.json
+          if-no-files-found: error

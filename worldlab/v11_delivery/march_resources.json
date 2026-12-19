@@ -1,0 +1,14 @@
+[
+  {"date":"2027-03-04","resource":"hotel_001","fields":{"self_checkin_pct":[89,"%"],"frontdesk_appointment_required":[true,null],"frontdesk_note":["证件异常须走人工复核，办理时间未登记",null]}},
+  {"date":"2027-03-18","resource":"hotel_002","fields":{"holiday_price_from_cny":[728,"CNY"],"availability_note":["为公布的起价，未公布五一余房",null]}},
+  {"date":"2027-03-05","resource":"scenic_001","fields":{"open_time":["09:00",null],"close_time":["19:30",null],"limit_pct":[45,"%"],"booking_required":[true,null]}},
+  {"date":"2027-03-20","resource":"scenic_005","fields":{"night_close_from":["19:30",null],"note":["照明检修范围为北侧步道，未公告恢复日期",null]}},
+  {"date":"2027-03-07","resource":"food_001","fields":{"limit_pct":[45,"%"],"dinner_close":["20:00",null],"dinner_advance_hours":[2,"h"]}},
+  {"date":"2027-03-21","resource":"food_003","fields":{"limit_pct":[40,"%"],"queue_required":[true,null],"walk_in_note":["登记排队不构成订位",null]}},
+  {"date":"2027-03-08","resource":"transit_004","fields":{"headway_min":[20,"min"],"first_bus":["06:10",null],"last_bus":["21:10",null],"departure_note":["为发布的计划表，未登记逐班实际到发",null]}},
+  {"date":"2027-03-22","resource":"transit_005","fields":{"pickup_point":["P2",null],"wait_min":[30,"min"],"wait_note":["估计等待，不确认个别车辆出发",null]}},
+  {"date":"2027-03-09","resource":"navi_001","fields":{"taxi_wait_extra_min":[15,"min"],"bus_duration_min":[42,"min"],"bus_line":["92 路",null]}},
+  {"date":"2027-03-24","resource":"navi_002","fields":{"taxi_wait_extra_min":[22,"min"],"routing_note":["等候估计不覆盖深夜；没有实时路况",null]}},
+  {"date":"2027-03-12","resource":"weather_001","valid_until":"2027-03-15","fields":{"period":["03-12 至 03-15",null],"temp_min_c":[9,"℃"],"temp_max_c":[16,"℃"],"condition":["阴间有小雨",null]}},
+  {"date":"2027-03-24","resource":"weather_001","valid_until":"2027-03-27","fields":{"period":["03-24 至 03-27",null],"temp_min_c":[10,"℃"],"temp_max_c":[17,"℃"],"condition":["多云，午后阵雨",null]}}
+]

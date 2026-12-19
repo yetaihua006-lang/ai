@@ -1,0 +1,53 @@
+{
+ "purpose": "render_contract_example (not a model run)",
+ "resource_id": "hotel_001",
+ "version": 3,
+ "resource_type": "hotel",
+ "spec": {
+  "resource_id": "hotel_001",
+  "version": 3,
+  "outlet": "栖岸酒店集团",
+  "doc_type": "resource_version",
+  "valid_from": "2027-02-24",
+  "valid_until": null,
+  "title": "栖岸酒店（闵行店）— 房型与房价",
+  "angle": "只陈述已确定的服务变化：自助入住占比、前台预约制；不得推断原因"
+ },
+ "resolved_facts": {
+  "self_checkin_pct": 91,
+  "frontdesk_appointment_required": true
+ },
+ "fact_ids": {
+  "self_checkin_pct": "TF-hotel_001-v3-self_checkin_pct",
+  "frontdesk_appointment_required": "TF-hotel_001-v3-frontdesk_appointment_required"
+ },
+ "tone_card": {
+  "kind": "operator",
+  "tone": "服务页 FAQ 或门店提示，客服口吻"
+ },
+ "lexicon": {
+  "banned": [
+   "智械",
+   "失控",
+   "团灭",
+   "人类灭绝",
+   "AI 接管"
+  ],
+  "years_blocked": [
+   "2019-2024"
+  ]
+ },
+ "output_schema": {
+  "id": "string",
+  "body": "string",
+  "fact_ids_used": [
+   "TF-..."
+  ]
+ },
+ "rules": [
+  "正文只能使用 resolved_facts 里的数值，不得新增价格/百分比/人数/日期",
+  "不得引入 resolved_facts 与 spec 之外的主体、线路、机构",
+  "不得给出因果解释（为什么前台改预约制）",
+  "outline: 18:00 模型只返回 JSON"
+ ]
+}

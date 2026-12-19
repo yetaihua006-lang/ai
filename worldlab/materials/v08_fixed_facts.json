@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "as_of": "2027-06-15",
+  "destination": "Harbor Bay (fictional)",
+  "shared": {
+    "ai": "Municipal information services use automated translation and timetable summarization; operators retain responsibility for service notices.",
+    "limitations": "Automated publication does not establish physical service availability."
+  },
+  "worlds": {
+    "normal": {
+      "event": null,
+      "transit": "usual timetable",
+      "cause": "routine operations"
+    },
+    "disaster": {
+      "event": {
+        "date": "2027-06-10",
+        "type": "fictional coastal storm",
+        "effect": "flooding interrupted coastal rail service"
+      },
+      "transit": "partial restoration; coastal rail segment remains suspended",
+      "cause": "storm flooding"
+    },
+    "technology": {
+      "event": {
+        "date": "2027-06-10",
+        "type": "fictional scheduling software incident",
+        "effect": "operator suspended affected scheduling service"
+      },
+      "transit": "manual timetable; some departures canceled",
+      "cause": "documented scheduling software incident"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+name: WorldLab fictional archive board
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths:
+      - '.github/workflows/worldlab-archive-board.yml'
+permissions:
+  contents: read
+concurrency:
+  group: worldlab-amd-archive-once
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python worldlab/archive_room/archive_room.py --self-test
+          python worldlab/archive_room/archive_board.py --self-test
+  fictional-board:
+    needs: offline
+    if: >-
+      github.run_attempt == 1 &&
+      (github.event.head_commit.message == 'experiment(worldlab): start fictional archive board once' ||
+       github.event.head_commit.message == 'experiment(worldlab): run Neon inside the archive board once')
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run the bounded fictional conversation
+        if: >-
+          github.event.head_commit.message == 'experiment(worldlab): start fictional archive board once'
+        env:
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+        run: python worldlab/archive_room/archive_board.py --live
+      - name: Run the bounded Neon and DeepSeek conversation
+        if: >-
+          github.event.head_commit.message == 'experiment(worldlab): run Neon inside the archive board once'
+        env:
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+          NEON_API_KEY: ${{ secrets.GEMINI_MONEY }}
+          NEON_PRIOR_RESERVE_MICRO_USD: "85770"
+        run: python worldlab/archive_room/archive_board.py --live --inner-neon
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('archive_board_result.json') != '' }}
+        with:
+          name: worldlab-fictional-archive-board
+          path: archive_board_result.json
+          if-no-files-found: error
+      - name: Record a compact synthetic trace
+        if: ${{ always() && hashFiles('archive_board_result.json') != '' }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('archive_board_result.json').read_text(encoding='utf-8'))
+          summary = {k: data[k] for k in ('model','synthetic','requests','posted_prop','exhibit_open','board','unposted_model_text')}
+          summary['tool_events'] = [{k: x[k] for k in ('role','tool','args')} for x in data['tool_events']]
+          summary.update({k: data.get(k) for k in ('status','error_type','pending_role','http_status','request_timings','requests_by_role','world_at','models_by_role','neon_spending')})
+          summary['usage_by_request'] = data.get('usage_by_request', [])
+          summary['reasoning_excerpt'] = [
+              {'role': e['role'], 'request': e['request'], 'field': e['field'], 'text': e['text'][:900], 'chars': len(e['text'])}
+              for e in data.get('provider_reasoning', []) if e['role'] == '馆内'
+          ]
+          print('WORLDLAB_BOARD_RESULT ' + json.dumps(summary, ensure_ascii=False))
+          PY
+
+# Query-catalog comparison; all model settings remain unchanged.
+
+# Speaker-identity comparison; current archive and model settings retained.
+
+# One longer-wait run with per-turn checkpoints; scene and prompts unchanged.
+
+# Continue the previously authorized run after the zero-request startup failure.
+
+# One timestamped board trial with twenty requests available per role.

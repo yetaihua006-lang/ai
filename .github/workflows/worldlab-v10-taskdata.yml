@@ -1,0 +1,41 @@
+name: WorldLab V0.10 task data validation
+
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths:
+      - 'worldlab/v10_taskdata/**'
+      - 'worldlab/worldgen/**'
+      - '.github/workflows/worldlab-v10-taskdata.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build deterministic task facts
+        run: python worldlab/v10_taskdata/build_task_facts.py
+      - name: Validate facts and V0.9 freeze
+        run: python worldlab/v10_taskdata/validate_task_facts.py
+      - name: Render guard self-test
+        run: python worldlab/v10_taskdata/render_guard.py
+      - name: Check rebuild is deterministic (no diff)
+        run: |
+          git diff --exit-code -- worldlab/v10_taskdata/task_facts.json worldlab/v10_taskdata/task_fact_map.json
+
+      - name: Task-independent observation projection
+        run: python worldlab/worldgen/project_observations.py
+
+      - name: World evolution kernel self-test
+        run: python worldlab/worldgen/kernel/evolution.py
+
+      - name: Synthetic theme calibration
+        run: python worldlab/worldgen/themes/minhang_fixture.py

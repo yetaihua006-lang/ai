@@ -1,0 +1,35 @@
+name: WorldLab V015 appointment
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-appointment.yml']
+permissions:
+  contents: read
+jobs:
+  appointment:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): run one dual DS appointment'
+    runs-on: ubuntu-latest
+    timeout-minutes: 37
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - working-directory: worldlab/v11_delivery
+        run: |
+          python plan.py
+          python prepare.py
+          python deliver.py
+      - run: python worldlab/archive_room/appointment.py
+      - run: python worldlab/archive_room/appointment.py --live
+        env:
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('appointment.json') != ''
+        with:
+          name: appointment
+          path: appointment.json

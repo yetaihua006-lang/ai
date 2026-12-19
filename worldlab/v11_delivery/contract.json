@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "start": "2027-01-01",
+  "end": "2027-03-31",
+  "seed": 20270101,
+  "existing_slice": [
+    "2027-02-15",
+    "2027-02-28"
+  ],
+  "target_documents": 1000,
+  "minimum_documents": 900,
+  "classes": [
+    "task",
+    "general",
+    "signature"
+  ],
+  "budget_usd": 0,
+  "api": {
+    "enabled": false,
+    "max_pilot_calls": 12,
+    "stop_status": [
+      401,
+      403,
+      429
+    ],
+    "require_verified_free": true
+  },
+  "acceptance": [
+    "90 days covered",
+    "preserve frozen slice",
+    "all new documents visibly labeled synthetic and offline only",
+    "all new sources fictional and .invalid",
+    "all factual claims reference registered facts",
+    "no future publication or unregistered numbers",
+    "no duplicate ids",
+    "search coverage and explicit no-result test",
+    "freeze manifest SHA256",
+    "human review of semantic consistency"
+  ],
+  "status": "draft delivery contract; API disabled until free entitlement verified"
+}

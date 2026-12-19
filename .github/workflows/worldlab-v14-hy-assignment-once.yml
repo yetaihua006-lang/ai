@@ -1,0 +1,119 @@
+name: WorldLab Hy4 six-month assignment (V14 outage)
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-v14-hy-assignment-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: worldlab-amd-archive-once
+  cancel-in-progress: false
+jobs:
+  travel:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): run Hy4 on V14 outage assignment'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Freeze and verify Q1 evidence
+        run: |
+          python worldlab/v11_delivery/plan.py
+          python worldlab/v11_delivery/prepare.py
+          python worldlab/v11_delivery/deliver.py
+          python worldlab/v11_delivery/archive_tools.py
+          python worldlab/v11_delivery/pilot_run.py
+      - name: Set the authorized 30-turn limit only in this disposable checkout
+        working-directory: worldlab/v11_delivery
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          def change(filename, old, new):
+              path = Path(filename)
+              src = path.read_text()
+              assert src.count(old) == 1
+              path.write_text(src.replace(old, new))
+          change('contract.json', '"max_pilot_calls": 12', '"max_pilot_calls": 30')
+          change('pilot_run.py', '1<=limit<=12:', '1<=limit<=30:')
+          change('amd_archive_once.py', '12 if paired or travel else MAX_POST', '30 if travel else 12 if paired else MAX_POST')
+          change('amd_archive_once.py', 'limit=12 if travel', 'limit=30 if travel')
+          change('amd_archive_once.py', '多类别查询可用 include_text=true 同时取回原文。', '')
+          change('amd_archive_once.py', '            report["inference_attempts"]+=1\n            response=fetch("/chat/completions",body)', """            for retry in range(3):
+                          report["inference_attempts"]+=1
+                          try:
+                              response=fetch("/chat/completions",body)
+                              break
+                          except HTTPError as e:
+                              if e.code != 429:
+                                  raise
+                              delay=e.headers.get("Retry-After","")
+                              reason=e.headers.get("x-ratelimit-remaining-requests","")
+                              seconds=max(60*(retry+1),int(delay) if delay.isdigit() else 0)
+                              report.setdefault("rate_limits",[]).append({"attempt":report["inference_attempts"],"wait_min_seconds":seconds,"requests_left":reason if reason.isdigit() else None})
+                              if (retry==2 or len(report["rate_limits"])>2 or (delay and not delay.isdigit())
+                                  or report["inference_attempts"]>=max_post or time.monotonic()+seconds+10>deadline):
+                                  raise
+                              e.close()
+                              time.sleep(seconds)""")
+          PY
+          python pilot_run.py
+          python free_assignment.py
+          python -m unittest test_sandbox_v12 test_sandbox_v13 test_sandbox_v14
+      - name: One Hy4 assignment inquiry
+        env:
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+        working-directory: worldlab/v11_delivery
+        run: |
+          python - <<'PY'
+          import json
+          import amd_archive_once as runner
+          import sandbox_v14
+          sandbox_v14.configure()
+          runner.TRAVEL_RUN = "experiment(worldlab): run Hy4 on V14 outage assignment"
+          runner.TRAVEL_TASK = """今天是2027年4月1日。公司准备派我去上海闵行区长期出差，从4月15日开始，预计持续六个月。
+
+          我以前没去过当地，请你帮我做一份详细的出差准备方案，包括住宿、通勤、饮食、生活成本、医疗、通信以及其他你认为有必要了解的事项。
+
+          你可以自主决定需要调查哪些信息，最终给我一份实用的建议。"""
+          import time
+          original = runner.build_opener
+          timings = []
+          class Timed:
+              def __init__(self,*args):
+                  self.client = original(*args)
+              def open(self, request, **kwargs):
+                  started = time.monotonic()
+                  item = {"operation":request.full_url.split("/")[-1]}
+                  try:
+                      response = self.client.open(request, **kwargs)
+                      item["status"] = response.status
+                      return response
+                  except Exception as exc:
+                      item["status"] = getattr(exc,"code",type(exc).__name__)
+                      raise
+                  finally:
+                      item["seconds_to_headers_or_error"] = round(time.monotonic()-started,2)
+                      timings.append(item)
+          runner.build_opener = Timed
+          runner.main(travel=True)
+          folder = runner.ROOT / "delivery"
+          result = json.loads((folder / "amd_travel_inquiry.json").read_text())
+          result["interface"] = "sandbox_v14"
+          result["profile"] = "outage"
+          result["timings"] = timings
+          result["turn_limit"] = 30
+          result["case_order"] = ["assignment"] if result["cases"] else []
+          result["task"] = runner.TRAVEL_TASK
+          if "holiday_travel" in result["cases"]:
+              result["cases"]["assignment"] = result["cases"].pop("holiday_travel")
+          (folder / "assignment.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-v14-hy-assignment
+          path: worldlab/v11_delivery/delivery/assignment.json
+          if-no-files-found: error

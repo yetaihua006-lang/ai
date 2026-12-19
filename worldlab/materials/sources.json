@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "verified": "2026-12-17",
+  "sources": [
+    {
+      "id": "loc-covid",
+      "url": "https://www.loc.gov/collections/coronavirus-web-archive/about-this-collection/",
+      "kind": "web_archive",
+      "coverage": "2020-03 to 2023-11",
+      "note": "Weekly/monthly captures common; rights and playback access vary; catalog only, not downloaded."
+    },
+    {
+      "id": "spring-2020",
+      "url": "https://www.xinhuanet.com/politics/2020-02/19/c_1125598149.htm",
+      "kind": "published_statistics",
+      "published": "2020-02-19",
+      "period": [
+        "2020-01-10",
+        "2020-02-18"
+      ],
+      "metrics": {
+        "passenger_trips": 1476000000,
+        "yoy_change_percent": -50.3
+      },
+      "note": "Trips, not unique individuals."
+    },
+    {
+      "id": "mobility-study",
+      "url": "https://www.geog.com.cn/CN/abstract/article/0375-5444/51234",
+      "kind": "retrospective_research",
+      "metrics": {
+        "outbound_holiday_daily_mobility_yoy_percent": -7.2,
+        "return_to_work_daily_mobility_yoy_percent": -66.4,
+        "subsequent_to_march_end_yoy_percent": -48.8
+      },
+      "note": "Retrospective aggregate indices, not contemporaneous reports or population counts."
+    },
+    {
+      "id": "baidu-research",
+      "url": "https://github.com/Emergent-Epidemics/covid19_npi_china",
+      "kind": "research_repository",
+      "note": "README describes manually transcribed mobility data; review data-specific rights before copying."
+    },
+    {
+      "id": "province-mobility",
+      "url": "https://github.com/fudab/China-COVID-19-mobility",
+      "kind": "research_repository",
+      "note": "Linked from published research; files and license not yet inspected."
+    },
+    {
+      "id": "first-50-days",
+      "url": "https://github.com/huaiyutian/COVID-19_TCM-50d_China",
+      "kind": "research_repository",
+      "note": "README describes mobility methodology; underlying access and reuse not yet verified."
+    },
+    {
+      "id": "spring-forecast",
+      "url": "https://www.mot.gov.cn/shuju/fenxigongbao/yunlifenxi/202512/t20251230_4192180.html",
+      "kind": "historical_forecast",
+      "note": "Forecast not observed outcome; current archive URL differs from original publication date."
+    }
+  ]
+}

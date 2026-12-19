@@ -1,0 +1,37 @@
+name: WorldLab V11 offline delivery
+on:
+  workflow_dispatch:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths:
+      - 'worldlab/v11_delivery/**'
+      - '.github/workflows/worldlab-v11-delivery.yml'
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python worldlab/v11_delivery/plan.py
+      - run: python worldlab/v11_delivery/prepare.py
+      - name: Render and verify deterministic delivery
+        run: |
+          python worldlab/v11_delivery/deliver.py
+          python worldlab/v11_delivery/deliver.py --out /tmp/worldlab-repeat
+          diff -r worldlab/v11_delivery/delivery /tmp/worldlab-repeat
+      - name: Exercise model-visible offline archive tools
+        run: python worldlab/v11_delivery/archive_tools.py
+      - name: Run bounded offline pilot
+        run: python worldlab/v11_delivery/pilot_run.py
+      - name: Build and verify matched normal and disrupted transit slices
+        run: python worldlab/v11_delivery/paired_transit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worldlab-q1-offline-corpus
+          path: worldlab/v11_delivery/delivery/
+          if-no-files-found: error

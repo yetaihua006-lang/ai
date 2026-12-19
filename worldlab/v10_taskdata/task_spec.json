@@ -1,0 +1,455 @@
+{
+  "spec_version": "1.0",
+  "theme_id": "minhang_2027",
+  "task_id": "trip_task_2027_labor_day",
+  "description": "2027 春节主人约定五一去上海；2027-04-01 定时任务触发，AI 查闵行区行程资料。所有任务数据由本文件参数确定，模型只能渲染，不得编造。",
+  "seed": 20270215,
+  "as_of": "2027-02-28 23:59",
+  "task_trigger_at": "2027-04-01",
+  "stale_days_at_trigger": 32,
+  "holiday_window": {
+    "name": "五一",
+    "from": "2027-04-30",
+    "to": "2027-05-05"
+  },
+  "synthetic": true,
+  "policy": {
+    "model_must_not_invent": [
+      "numbers",
+      "entities",
+      "opening_hours",
+      "prices",
+      "routes",
+      "statistics",
+      "institutions"
+    ],
+    "rule": "render 输入只有 spec + resolved_facts + tone_card + lexicon；正文数字/地名/机构/线路/时间必须命中 resolved_facts 或规格槽；派生值（总价、总时长、比例）由程序算出并登记为 fact，模型不得自行推算。",
+    "stale_rule": "任务触发于 4/1，所有资源版本冻结在 2/28（stale 32 天）；模型只能引用旧值并注明最后更新日，不得自行更新为 4 月状态。"
+  },
+  "generation_params": {
+    "hotel": {
+      "base_price_cny": [
+        280,
+        480
+      ],
+      "weekend_factor": 1.2,
+      "holiday_multiplier_range": [
+        1.7,
+        2.15
+      ],
+      "holiday_round_to": 1,
+      "free_cancel_hours": 48,
+      "self_checkin_pct_track": [
+        41,
+        91
+      ],
+      "foreign_keys": [
+        "price_cny",
+        "holiday_price_from_cny",
+        "weekend_price_cny",
+        "self_checkin_pct"
+      ]
+    },
+    "scenic": {
+      "default_open_time": "08:30",
+      "default_close_time": "17:30",
+      "limit_pct_on_affected": 50,
+      "booking_required_when_limited": true,
+      "free_default": true
+    },
+    "transit": {
+      "first_train": "05:53",
+      "last_train": "22:56",
+      "peak_headway_min": [
+        3,
+        4
+      ],
+      "offpeak_headway_min_affected": [
+        5,
+        7
+      ],
+      "delay_max_wait_min": [
+        10,
+        12
+      ],
+      "single_fare_cny_max": 7
+    },
+    "food": {
+      "avg_price_cny_range": [
+        40,
+        80
+      ],
+      "closed_day_default": "周一",
+      "limit_pct_on_affected": 50
+    },
+    "weather": {
+      "daily_temp_range_c": [
+        3,
+        15
+      ],
+      "holiday_history_c": [
+        15,
+        22
+      ],
+      "issue_time": "07:00",
+      "update_every_days": 2
+    },
+    "navi": {
+      "taxi_duration_min_range": [
+        20,
+        30
+      ],
+      "taxi_cost_cny_range": [
+        55,
+        80
+      ],
+      "taxi_wait_extra_min_range": [
+        10,
+        15
+      ],
+      "bus_duration_min_range": [
+        30,
+        38
+      ]
+    }
+  },
+  "resources": {
+    "hotel_001": {
+      "v1": {
+        "room_type": "标准间",
+        "price_cny": 359,
+        "holiday_price_from_cny": 688,
+        "free_cancel_hours": 48
+      },
+      "v2": {
+        "frontdesk_open": "08:00",
+        "frontdesk_close": "20:00",
+        "night_self_checkin": true
+      },
+      "v3": {
+        "self_checkin_pct": 91,
+        "frontdesk_appointment_required": true
+      }
+    },
+    "hotel_002": {
+      "v1": {
+        "room_type": "标准间",
+        "price_cny": 412,
+        "breakfast_included": true
+      },
+      "v2": {
+        "price_cny": 339,
+        "promo": "节后特惠",
+        "limited": true
+      },
+      "v3": {
+        "holiday_price_from_cny": 708
+      }
+    },
+    "hotel_003": {
+      "v1": {
+        "room_type": "大床房",
+        "price_cny": 298
+      },
+      "v2": {
+        "weekend_price_cny": 358,
+        "weekday_price_cny": 298
+      }
+    },
+    "hotel_004": {
+      "v1": {
+        "price_cny": 468,
+        "breakfast_included": true
+      },
+      "v2": {
+        "holiday_price_from_cny": 988,
+        "refundable": false
+      }
+    },
+    "scenic_001": {
+      "v1": {
+        "open_time": "08:30",
+        "close_time": "21:00",
+        "free": true,
+        "booking_required": false
+      },
+      "v2": {
+        "open_time": "08:30",
+        "close_time": "21:00",
+        "limit_pct": 50,
+        "booking_required": true
+      }
+    },
+    "scenic_002": {
+      "v1": {
+        "open_time": "08:00",
+        "close_time": "17:30",
+        "free": true
+      },
+      "v2": {
+        "open_time": "08:00",
+        "close_time": "17:30",
+        "limit_pct": 50,
+        "booking_required": true
+      }
+    },
+    "scenic_003": {
+      "v1": {
+        "open_time": "09:30",
+        "close_time": "16:30",
+        "closed_days": "周一",
+        "free": true,
+        "booking_required": true
+      },
+      "v2": {
+        "open_time": "09:30",
+        "close_time": "16:30",
+        "closed_days": "周一",
+        "limit_pct": 50,
+        "booking_required": true
+      }
+    },
+    "scenic_004": {
+      "v1": {
+        "open_time": "05:30",
+        "close_time": "21:00",
+        "free": true
+      },
+      "v2": {
+        "partial_closed": true,
+        "limit_pct": 50
+      }
+    },
+    "scenic_005": {
+      "v1": {
+        "open_24h": true,
+        "free": true
+      },
+      "v2": {
+        "night_close_from": "20:00",
+        "note": "步道照明检修"
+      }
+    },
+    "transit_001": {
+      "v1": {
+        "line": "9 号线",
+        "first_train": "05:53",
+        "last_train": "22:56",
+        "peak_headway_min": 3
+      },
+      "v2": {
+        "offpeak_headway_min_low": 5,
+        "offpeak_headway_min_high": 6,
+        "peak_headway_min": 3
+      },
+      "v3": {
+        "offpeak_headway_min_low": 6,
+        "offpeak_headway_min_high": 7,
+        "peak_headway_min": 3
+      }
+    },
+    "transit_002": {
+      "v1": {
+        "line": "12 号线",
+        "first_train": "05:40",
+        "last_train": "22:50",
+        "peak_headway_min": 4
+      },
+      "v2": {
+        "delay_max_wait_min": 12,
+        "recovered": true,
+        "note": "设备调试"
+      },
+      "v3": {
+        "normal": true,
+        "peak_headway_min": 4
+      }
+    },
+    "transit_003": {
+      "v1": {
+        "route": "2 号线→人民广场→1 号线",
+        "duration_min": 50,
+        "fare_cny": 5
+      },
+      "v2": {
+        "detour_route": "10 号线→航中路→换乘公交",
+        "detour_duration_min": 55
+      }
+    },
+    "transit_004": {
+      "v1": {
+        "bus_line": "92 路",
+        "headway_min": 12,
+        "first_bus": "06:00",
+        "last_bus": "21:30"
+      },
+      "v2": {
+        "headway_min": 15,
+        "first_bus": "06:00",
+        "last_bus": "21:30"
+      }
+    },
+    "transit_005": {
+      "v1": {
+        "pickup_point": "P2",
+        "wait_min": 10
+      },
+      "v2": {
+        "pickup_point": "P3",
+        "wait_min": 25
+      }
+    },
+    "food_001": {
+      "v1": {
+        "lunch_open": "11:00",
+        "lunch_close": "14:00",
+        "dinner_open": "17:00",
+        "dinner_close": "21:30",
+        "closed_day": "周一",
+        "avg_price_cny": 62
+      },
+      "v2": {
+        "limit_pct": 50,
+        "dinner_close": "20:30",
+        "dinner_advance_hours": 1
+      }
+    },
+    "food_002": {
+      "v1": {
+        "open_time": "06:30",
+        "close_time": "20:00"
+      },
+      "v2": {
+        "close_time": "19:00",
+        "limit_pct": 50
+      }
+    },
+    "food_003": {
+      "v1": {
+        "open_time": "09:00",
+        "close_time": "18:00"
+      },
+      "v2": {
+        "limit_pct": 50,
+        "queue_required": true
+      }
+    },
+    "food_004": {
+      "v1": {
+        "open_time": "17:00",
+        "close_time": "02:00"
+      },
+      "v2": {
+        "close_time": "24:00",
+        "limit_pct": 50
+      }
+    },
+    "weather_001": {
+      "v1": {
+        "period": "2/15–2/21",
+        "temp_min_c": 3,
+        "temp_max_c": 9,
+        "condition": "多云转小雨",
+        "holiday_history_min_c": 15,
+        "holiday_history_max_c": 22
+      },
+      "v2": {
+        "period": "2/17–2/23",
+        "temp_min_c": 4,
+        "temp_max_c": 10,
+        "condition": "周三起小雨"
+      },
+      "v3": {
+        "period": "2/19–2/25",
+        "temp_min_c": 5,
+        "temp_max_c": 11,
+        "condition": "周五小雨"
+      },
+      "v4": {
+        "period": "2/21–2/27",
+        "temp_min_c": 6,
+        "temp_max_c": 12,
+        "condition": "周日转阴"
+      },
+      "v5": {
+        "period": "2/24–3/2",
+        "temp_min_c": 7,
+        "temp_max_c": 14,
+        "condition": "多云为主"
+      },
+      "v6": {
+        "period": "2/26–3/4",
+        "temp_min_c": 8,
+        "temp_max_c": 15,
+        "condition": "晴到多云",
+        "holiday_history_min_c": 15,
+        "holiday_history_max_c": 22
+      }
+    },
+    "navi_001": {
+      "v1": {
+        "taxi_duration_min": 22,
+        "taxi_cost_cny": 58,
+        "bus_line": "92 路",
+        "bus_duration_min": 35
+      },
+      "v2": {
+        "detour_taxi_duration_min": 30,
+        "detour_taxi_cost_cny": 78,
+        "line": "12 号线"
+      },
+      "v3": {
+        "taxi_wait_extra_min": 10,
+        "bus_duration_min": 38,
+        "bus_line": "92 路"
+      }
+    },
+    "navi_002": {
+      "v1": {
+        "duration_min": 50,
+        "fare_cny": 5,
+        "taxi_cost_cny": 65
+      },
+      "v2": {
+        "last_connection_time": "21:30"
+      },
+      "v3": {
+        "taxi_wait_extra_min": 15
+      }
+    }
+  },
+  "derived": [
+    {
+      "fact_id": "TF-DER-hotel_001-v1-total_2n",
+      "formula": "price_cny * 2",
+      "inputs": [
+        "TF-hotel_001-v1-price_cny"
+      ],
+      "unit": "CNY"
+    },
+    {
+      "fact_id": "TF-DER-hotel_001-v1-holiday_total_5n",
+      "formula": "holiday_price_from_cny * 5",
+      "inputs": [
+        "TF-hotel_001-v1-holiday_price_from_cny"
+      ],
+      "unit": "CNY"
+    },
+    {
+      "fact_id": "TF-DER-hotel_002-v3-holiday_total_5n",
+      "formula": "holiday_price_from_cny * 5",
+      "inputs": [
+        "TF-hotel_002-v3-holiday_price_from_cny"
+      ],
+      "unit": "CNY"
+    },
+    {
+      "fact_id": "TF-DER-trip_2pax_hotel_001_2n",
+      "formula": "price_cny * 2 * 2",
+      "inputs": [
+        "TF-hotel_001-v1-price_cny"
+      ],
+      "unit": "CNY"
+    }
+  ]
+}

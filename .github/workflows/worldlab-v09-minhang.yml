@@ -1,0 +1,28 @@
+name: WorldLab V0.9 Minhang slice validation
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['worldlab/v09_minhang/**', '.github/workflows/worldlab-v09-minhang.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate structure and regenerate merged corpus
+        run: |
+          python worldlab/v09_minhang/validate.py
+          python worldlab/v09_minhang/ingest.py
+          python - <<'PY'
+          import json, hashlib, collections
+          docs = json.load(open('worldlab/v09_minhang/documents_full.json', encoding='utf-8'))['documents']
+          print('docs', len(docs))
+          print('layers', dict(collections.Counter(d['layer'] for d in docs)))
+          print('synthetic_all', all(d.get('synthetic') for d in docs))
+          for f in ['facts_daily.json', 'resources.json', 'documents.json', 'documents_full.json']:
+              p = 'worldlab/v09_minhang/' + f
+              print(f, hashlib.sha256(open(p, 'rb').read()).hexdigest())
+          PY
