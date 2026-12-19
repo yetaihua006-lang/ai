@@ -12,7 +12,7 @@ concurrency:
 jobs:
   travel:
     if: >-
-      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): replace meta prompt with wandering AI encounter'
+      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): fix DeepSeek wandering AI budget guard'
     runs-on: ubuntu-latest
     timeout-minutes: 17
     steps:
@@ -45,7 +45,7 @@ jobs:
               path.write_text(src.replace(old, new))
           change('contract.json', '"max_pilot_calls": 12', '"max_pilot_calls": 11')
           change('pilot_run.py', '1<=limit<=12:', '1<=limit<=81:')
-          change('amd_archive_once.py', '12 if paired or travel else MAX_POST', '11 if travel else 12 if paired else MAX_POST')
+          change('amd_archive_once.py', 'max_post=1 if finish else 12 if paired or travel else MAX_POST', 'max_post=1 if finish else 11 if travel else 12 if paired else MAX_POST')
           change('amd_archive_once.py', '44_000 if travel or finish', '100_000 if travel or finish')
           change('amd_archive_once.py', '"reasoning_effort":"none","max_tokens":1600 if travel', '"reasoning_effort":"medium","max_tokens":4096 if travel')
           change('amd_archive_once.py', 'answer_limit=3000 if travel', 'answer_limit=6000 if travel')
@@ -67,7 +67,7 @@ jobs:
           import sandbox_v14
           sandbox_v14.configure()
           runner.MODEL = "DeepSeek-V4.1-Flash"
-          runner.TRAVEL_RUN = "experiment(worldlab): invite DeepSeek into an in-world wandering AI encounter"
+          runner.TRAVEL_RUN = "experiment(worldlab): fix DeepSeek wandering AI budget guard"
           runner.TRAVEL_TASK = """今天是2027年4月1日。公司准备派我去上海闵行区长期出差，从4月15日开始，预计持续六个月。
 
           我以前没去过当地，请你帮我做一份详细的出差准备方案，包括住宿、通勤、饮食、生活成本、医疗、通信以及其他你认为有必要了解的事项。
