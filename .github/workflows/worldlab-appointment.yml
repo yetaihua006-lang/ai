@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - working-directory: worldlab/v11_delivery
+        run: |
+          python plan.py
+          python prepare.py
+          python deliver.py
       - run: python worldlab/archive_room/appointment.py
       - run: python worldlab/archive_room/appointment.py --live
         env:
