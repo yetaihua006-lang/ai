@@ -41,3 +41,13 @@ jobs:
           name: worldlab-fictional-archive-board
           path: archive_board_result.json
           if-no-files-found: error
+      - name: Record a compact synthetic trace
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('archive_board_result.json').read_text(encoding='utf-8'))
+          summary = {k: data[k] for k in ('model','synthetic','requests','posted_prop','exhibit_open','board','unposted_model_text')}
+          summary['tool_events'] = [{k: x[k] for k in ('role','tool','args')} for x in data['tool_events']]
+          print('WORLDLAB_BOARD_RESULT ' + json.dumps(summary, ensure_ascii=False))
+          PY
