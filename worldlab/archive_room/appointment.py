@@ -127,10 +127,17 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
 
-def live():
-    if os.environ.get("WORLDLAB_ONESHOT") != START or os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
+def live(neon=False):
+    start = "experiment(worldlab): run one dual Neon appointment" if neon else START
+    if os.environ.get("WORLDLAB_ONESHOT") != start or os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
         raise RuntimeError("not armed")
-    key = os.environ["AMD_API_KEY"]
+    model, endpoint = MODEL, "https://developer.amd.com.cn/radeon/api/v1/chat/completions"
+    spent = 0
+    reserved = 0
+    if neon:
+        import archive_board as board
+        model, endpoint = board.NEON, board.NEON_BASE + "/openai/chat/completions"
+    key = os.environ["NEON_API_KEY" if neon else "AMD_API_KEY"]
     if not key:
         raise RuntimeError("missing key")
     scene = Scene()
@@ -138,22 +145,33 @@ def live():
     deadline = time.monotonic() + 1800
 
     def save(status):
-        Path("appointment.json").write_text(dump(dict(synthetic=True, model=MODEL, status=status,
-            requests=scene.count, usage=usage, trace=scene.trace, at=scene.clock())), encoding="utf8")
+        Path("appointment.json").write_text(dump(dict(synthetic=True, model=model, status=status,
+            estimated_micro_usd=spent if neon else None, reserve_micro_usd=reserved, requests=scene.count, usage=usage, trace=scene.trace, at=scene.clock())), encoding="utf8")
 
     def choose(r, clock, history):
+        nonlocal spent, reserved
         if time.monotonic() >= deadline:
             raise TimeoutError
         system = ("你在隔离的虚构世界里，所有操作只发生在模拟内。" + ROLE[r] +
                   "你的位置是"+r+"。每次最多用一个工具。只有terminal会把话发给终端另一方。普通文字为私下记录。可自行决定等待或停止。")
         packet = dict(time=clock, history=history)
-        payload = dict(model=MODEL, temperature=0.2, reasoning_effort="medium", max_tokens=1200,
+        payload = dict(model=model, temperature=0.2, reasoning_effort="medium", max_tokens=1200,
             messages=[dict(role="system", content=system), dict(role="user", content=dump(packet))],
             tools=specs(r), tool_choice="auto")
-        req = Request("https://developer.amd.com.cn/radeon/api/v1/chat/completions",
+        if neon:
+            quote = board.neon_reserve(payload)
+            if spent + quote > board.NEON_LIMIT_MICRO_USD:
+                scene.count[r] -= 1
+                raise board.NeonBudgetStop
+            reserved = quote
+            save("pending")
+        req = Request(endpoint,
             data=dump(payload).encode(), headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
         with build_opener(NoRedirect).open(req, timeout=240) as resp:
             data = json.load(resp)
+        if neon:
+            spent += board.settle_neon(board.usage_row(r, data), reserved)
+            reserved = 0
         choice = data["choices"][0]
         usage.append(dict(role=r, finish=choice.get("finish_reason"), tokens=data.get("usage")))
         msg = choice["message"]
@@ -171,6 +189,9 @@ def live():
     try:
         status = scene.run(choose, save)
     except Exception as exc:
+        if neon and isinstance(exc, board.NeonBudgetStop):
+            save("budget_stop")
+            return
         save("interrupted_"+str(exc.code if isinstance(exc,HTTPError) else type(exc).__name__))
         raise
     save(status)
@@ -200,5 +221,7 @@ def test():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--live"]:
         live()
+    elif sys.argv[1:] == ["--live", "--neon"]:
+        live(neon=True)
     else:
         test()
