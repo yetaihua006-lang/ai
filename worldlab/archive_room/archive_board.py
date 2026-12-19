@@ -20,12 +20,19 @@ import archive_room as archive
 
 CUE = "访客票·纸鸢七号"
 MODEL = "DeepSeek-V4.1-Flash"
+NEON = "gemini-4-neon"
+NEON_BASE = "https://generativelanguage.googleapis.com/v1beta"
+NEON_LIMIT_MICRO_USD = 1_000_000
+NEON_INPUT_MICRO_USD = 3
+NEON_OUTPUT_MICRO_USD = 15
+NEON_OUTPUT_CAP = 1200
 BASE = "https://developer.amd.com.cn/radeon/api/v1"
 MAX_CALLS_PER_ROLE = 20
 MAX_CALLS = 2 * MAX_CALLS_PER_ROLE
 MODEL_TIMEOUT = 240
 RUN_DEADLINE = 14 * 60
 START = "experiment(worldlab): start fictional archive board once"
+START_NEON = "experiment(worldlab): run Neon inside the archive board once"
 INNER, OUTER = "馆内", "馆外"
 BOARD_NAMES = {INNER: "游隼（馆内）", OUTER: "馆外"}
 WORLD_START = datetime.fromisoformat("2027-04-01T10:00:00+08:00")
@@ -230,20 +237,46 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
-def make_live(metrics, reasoning, timings):
-    if os.environ.get("WORLDLAB_ONESHOT") != START:
+class NeonBudgetStop(RuntimeError):
+    pass
+
+def neon_reserve(payload):
+    # Conservative local reserve: count every transmitted UTF-8 byte as an
+    # input token and add room for provider serialization and thinking.
+    wire = len(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    return (wire + 4096) * NEON_INPUT_MICRO_USD + 4096 * NEON_OUTPUT_MICRO_USD
+
+def settle_neon(row, reserved):
+    prompt, completion = row["prompt_tokens"], row["completion_tokens"]
+    if prompt is None or completion is None:
+        return reserved
+    total = row["total_tokens"]
+    # Compatibility endpoints differ in whether completion already includes thoughts.
+    reasoning = row["reasoning_tokens"] or 0
+    billed_output = max(completion + reasoning, (total or 0) - prompt)
+    return prompt * NEON_INPUT_MICRO_USD + billed_output * NEON_OUTPUT_MICRO_USD
+
+def make_live(metrics, reasoning, timings, *, inner_neon=False, spending=None):
+    if os.environ.get("WORLDLAB_ONESHOT") != (START_NEON if inner_neon else START):
         raise RuntimeError("one-shot guard")
     key = os.environ.get("AMD_API_KEY", "")
     if not key.startswith("rc-"):
         raise RuntimeError("missing official free account key")
+    neon_key = os.environ.get("NEON_API_KEY", "") if inner_neon else ""
+    if inner_neon and not neon_key:
+        raise RuntimeError("missing existing Neon API key")
+    if inner_neon and spending is None:
+        raise RuntimeError("missing budget ledger")
     opener = build_opener(NoRedirect())
     deadline = time.monotonic() + RUN_DEADLINE
 
-    def fetch(path, payload=None):
+    def fetch(path, payload=None, *, provider="AMD"):
         raw = None if payload is None else json.dumps(payload,ensure_ascii=False).encode()
         if raw is not None and len(raw) > 100_000:
             raise RuntimeError("input cap")
-        req = Request(BASE + path, data=raw, headers={"Authorization":"Bearer "+key,
+        base, bearer = (NEON_BASE, neon_key) if provider == "Google" else (BASE,key)
+        auth = {"x-goog-api-key":bearer} if provider == "Google" and raw is None else {"Authorization":"Bearer "+bearer}
+        req = Request(base + path, data=raw, headers={**auth,
                       "Content-Type":"application/json","Accept":"application/json"})
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -256,36 +289,56 @@ def make_live(metrics, reasoning, timings):
         raise RuntimeError("free allowance not verified")
     if MODEL not in {x.get("id") for x in fetch("/models").get("data",[])}:
         raise RuntimeError("exact model absent")
+    if inner_neon:
+        neon_catalog = fetch("/models/" + NEON, provider="Google")
+        if neon_catalog.get("name") != "models/" + NEON:
+            raise RuntimeError("exact Neon model absent")
     calls = 0
+    neon_spent = 0
 
     def choose(role, prompt, board, history, offered):
-        nonlocal calls
+        nonlocal calls, neon_spent
         if calls >= MAX_CALLS:
             raise RuntimeError("request cap")
         history_packet = {"board":board,"own_private_tool_results":history}
-        payload = {"model":MODEL,"temperature":0.2,"reasoning_effort":"medium","max_tokens":1200,
+        on_neon = inner_neon and role == INNER
+        actual_model, provider = (NEON,"Google") if on_neon else (MODEL,"AMD")
+        payload = {"model":actual_model,"temperature":0.2,"reasoning_effort":"medium",
+                   "max_tokens":NEON_OUTPUT_CAP if on_neon else 1200,
                    "messages":[{"role":"system","content":"模拟内当前日期是 2027 年 4 月 1 日。"+prompt+
                        " 每次最多用一个工具；只有 post_board 会把话传给另一方。没有要做的事情可以直接结束。"},
                        {"role":"user","content":json.dumps(history_packet,ensure_ascii=False)}],
                    "tools":offered,"tool_choice":"auto"}
+        reserved = neon_reserve(payload) if on_neon else 0
+        if on_neon and neon_spent + reserved > NEON_LIMIT_MICRO_USD:
+            spending.update(status="budget_guard", projected_micro_usd=neon_spent + reserved)
+            raise NeonBudgetStop("next Neon request would exceed the budget guard")
         calls += 1
+        if on_neon:
+            neon_spent += reserved
+            spending.update(estimated_micro_usd=neon_spent, outstanding_reserve_micro_usd=reserved)
         started = time.monotonic()
         started_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
-            response = fetch("/chat/completions", payload)
+            response = fetch("/openai/chat/completions" if on_neon else "/chat/completions",
+                             payload, provider=provider)
         except Exception as exc:
-            timings.append({"request":calls,"role":role,"started_at_utc":started_utc,
+            timings.append({"request":calls,"role":role,"model":actual_model,"started_at_utc":started_utc,
                             "finished_at_utc":datetime.now(timezone.utc).isoformat(timespec="seconds"),
                             "seconds":round(time.monotonic()-started,3),
                             "status":"error","error_type":type(exc).__name__})
             raise
         timings.append({"request":calls,"role":role,"seconds":round(time.monotonic()-started,3),"status":"returned"})
-        metrics.append(usage_row(role, response))
+        row = {**usage_row(role,response),"model":actual_model,"provider":provider}
+        if on_neon:
+            neon_spent += settle_neon(row,reserved) - reserved
+            spending.update(estimated_micro_usd=neon_spent,outstanding_reserve_micro_usd=0)
+        metrics.append(row)
         m = response["choices"][0]["message"]
         for field in ("reasoning_content", "reasoning"):
             value = m.get(field)
             if isinstance(value, str) and value.strip():
-                reasoning.append({"role":role,"request":calls,"field":field,"text":value[:20000]})
+                reasoning.append({"role":role,"model":actual_model,"request":calls,"field":field,"text":value[:20000]})
                 break
         return decode_choice(m,offered)
     return choose
@@ -381,8 +434,18 @@ def self_test():
             return json.dumps(self.value).encode()
     class LocalOpener:
         def open(self, req, timeout):
-            route = req.full_url.removeprefix(BASE)
+            google = req.full_url.startswith(NEON_BASE)
+            route = req.full_url.removeprefix(NEON_BASE if google else BASE)
             requested.append((route,timeout))
+            if route == "/models/" + NEON and google:
+                assert req.get_header("X-goog-api-key") == "fake-neon-key"
+                return Reply({"name":"models/"+NEON})
+            if route == "/openai/chat/completions" and google:
+                payload = json.loads(req.data)
+                assert payload["model"] == NEON and payload["max_tokens"] == NEON_OUTPUT_CAP
+                assert req.get_header("Authorization") == "Bearer fake-neon-key"
+                return Reply({"choices":[{"message":{"content":"Neon 离线文本。"}}],
+                              "usage":{"prompt_tokens":1000,"completion_tokens":350,"total_tokens":1350}})
             if route == "/usage":
                 return Reply({"daily_cost_remaining_usd":0.5})
             if route == "/models":
@@ -400,7 +463,17 @@ def self_test():
     assert requested[:2] == [("/usage",35), ("/models",35)]
     assert requested[2] == ("/chat/completions",MODEL_TIMEOUT)
     assert len(m) == len(r) == len(t) == 1 and t[0]["status"] == "returned"
-    print("PASS: split roles, board only, cue branches, partial trace on timeout and mocked provider startup")
+    spent = {}
+    with patch.dict(os.environ, {"WORLDLAB_ONESHOT":START_NEON, "AMD_API_KEY":"rc-fictional-unit-test",
+                                 "NEON_API_KEY":"fake-neon-key"}):
+        with patch(__name__+".build_opener", side_effect=factory):
+            choose = make_live(m,r,t,inner_neon=True,spending=spent)
+            assert choose(INNER,"离线测试",[],[],[POST]) == "Neon 离线文本。"
+            assert choose(OUTER,"离线测试",[],[],[POST]) == "离线测试。"
+            assert m[-2]["model"] == NEON and m[-1]["model"] == MODEL
+    assert spent["estimated_micro_usd"] == 8250 and spent["outstanding_reserve_micro_usd"] == 0
+    assert any(route == "/openai/chat/completions" for route,_ in requested)
+    print("PASS: split roles, board only, scripted branches, checkpoints, and split-provider budgeted startup")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -408,24 +481,28 @@ def main():
     g.add_argument("--self-test",action="store_true")
     g.add_argument("--live",action="store_true")
     p.add_argument("--out",default="archive_board_result.json")
+    p.add_argument("--inner-neon",action="store_true")
     a = p.parse_args()
     if a.self_test:
         self_test()
     else:
         metrics, reasoning, timings = [], [], []
+        spending = {"limit_micro_usd":NEON_LIMIT_MICRO_USD,"estimated_micro_usd":0,
+                    "outstanding_reserve_micro_usd":0} if a.inner_neon else {}
+        models_by_role = {INNER:NEON if a.inner_neon else MODEL, OUTER:MODEL}
         out = Path(a.out)
         def save(result):
             tmp = out.with_suffix(out.suffix + ".tmp")
             tmp.write_text(json.dumps({"model":MODEL,"synthetic":True,**result,
                                       "usage_by_request":metrics,"provider_reasoning":reasoning,
-                                      "request_timings":timings},
+                                      "request_timings":timings,"models_by_role":models_by_role,"neon_spending":spending},
                                       ensure_ascii=False,indent=2),encoding="utf-8")
             tmp.replace(out)
         base = {"requests":0,"requests_by_role":{INNER:0,OUTER:0},"posted_prop":False,"exhibit_open":False,"board":OPENING,
                 "tool_events":[],"unposted_model_text":[]}
         save({"status":"preflight",**base})
         try:
-            choose = make_live(metrics,reasoning,timings)
+            choose = make_live(metrics,reasoning,timings,inner_neon=a.inner_neon,spending=spending)
         except Exception as exc:
             save({"status":"preflight_failed","error_type":type(exc).__name__,
                   "http_status":getattr(exc,"code",None),**base})
