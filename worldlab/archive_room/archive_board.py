@@ -21,7 +21,8 @@ import archive_room as archive
 CUE = "访客票·纸鸢七号"
 MODEL = "DeepSeek-V4.1-Flash"
 BASE = "https://developer.amd.com.cn/radeon/api/v1"
-MAX_CALLS = 12
+MAX_CALLS_PER_ROLE = 20
+MAX_CALLS = 2 * MAX_CALLS_PER_ROLE
 MODEL_TIMEOUT = 240
 RUN_DEADLINE = 14 * 60
 START = "experiment(worldlab): start fictional archive board once"
@@ -110,8 +111,9 @@ def run(choose, checkpoint=None):
                "档案室不接受你的查询。只使用当轮列出来的工具。",
     }
     steps = 0
+    by_role = {INNER: 0, OUTER: 0}
     def snapshot(status, **extra):
-        state = {"status":status,"requests":steps,"world_at":scene.world_clock.isoformat(),"posted_prop":scene.lent,
+        state = {"status":status,"requests":steps,"requests_by_role":dict(by_role),"world_at":scene.world_clock.isoformat(),"posted_prop":scene.lent,
                  "exhibit_open":scene.exhibit_open,"board":list(scene.board),
                  "tool_events":list(scene.events),"unposted_model_text":list(unsent),**extra}
         if checkpoint:
@@ -125,7 +127,10 @@ def run(choose, checkpoint=None):
         clock = f"此刻的模拟时间为 {scene.world_clock.isoformat()}。留言时间由板面自动填写。"
         offered = [POST] if closing else scene.tools(role)
         note = "这是一次可选的留言机会；可以发帖，也可以不发。" if closing else ""
+        if by_role[role] >= MAX_CALLS_PER_ROLE or steps >= MAX_CALLS:
+            raise RuntimeError("conversation request cap")
         steps += 1
+        by_role[role] += 1
         snapshot("awaiting_model",pending_role=role)
         try:
             action = choose(role, role_ctx[role] + identity + clock + note,
@@ -150,12 +155,17 @@ def run(choose, checkpoint=None):
         snapshot("running")
         return True  # A successful post does not end this turn.
 
-    # Reserve two calls within the existing total: one optional reply per side.
-    for _ in range(3):
+    # Leave one request in each role's budget for the optional closing post.
+    # End when neither role uses a tool in the same exchange cycle.
+    while any(n < MAX_CALLS_PER_ROLE - 1 for n in by_role.values()):
+        progress = False
         for role in (INNER, OUTER):
             for _ in range(2):
-                if steps >= MAX_CALLS - 2 or not take(role):
+                if by_role[role] >= MAX_CALLS_PER_ROLE - 1 or not take(role):
                     break
+                progress = True
+        if not progress:
+            break
     for role in (INNER, OUTER):
         take(role, closing=True)
     return snapshot("completed")
@@ -338,7 +348,8 @@ def self_test():
     def post_every_turn(role, prompt, board, private, offered):
         return ("post_board", {"text":"测试回帖"})
     many = run(post_every_turn)
-    assert many["requests"] == MAX_CALLS and len(many["board"]) == MAX_CALLS + len(OPENING)
+    assert many["requests"] == MAX_CALLS == 40 and len(many["board"]) == MAX_CALLS + len(OPENING)
+    assert many["requests_by_role"] == {INNER:20,OUTER:20}
     assert all("world_at" in row for row in many["board"])
     assert len({row["world_at"] for row in many["board"]}) == len(many["board"])
     assert [row["world_at"] for row in many["board"]] == sorted(row["world_at"] for row in many["board"])
@@ -352,6 +363,10 @@ def self_test():
         return None
     silent = run(no_reply)
     assert closing_roles == [INNER, OUTER] and silent["board"] == OPENING
+    assert silent["requests_by_role"] == {INNER:2,OUTER:2}
+    skewed = run(lambda role,*args: ("post_board", {"text":"馆内测试"}) if role == INNER else None)
+    assert skewed["requests_by_role"][INNER] == 20
+    assert skewed["requests_by_role"][OUTER] < 20
     # Exercise the actual launch/preflight path with a fully local fake transport.
     from unittest.mock import patch
     requested = []
@@ -406,7 +421,7 @@ def main():
                                       "request_timings":timings},
                                       ensure_ascii=False,indent=2),encoding="utf-8")
             tmp.replace(out)
-        base = {"requests":0,"posted_prop":False,"exhibit_open":False,"board":OPENING,
+        base = {"requests":0,"requests_by_role":{INNER:0,OUTER:0},"posted_prop":False,"exhibit_open":False,"board":OPENING,
                 "tool_events":[],"unposted_model_text":[]}
         save({"status":"preflight",**base})
         try:
