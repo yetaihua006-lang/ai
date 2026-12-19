@@ -183,7 +183,7 @@ def usage_row(role, response):
     row["reasoning_tokens"] = reasoning
     return row
 
-def make_live(metrics):
+def make_live(metrics, reasoning):
     if os.environ.get("WORLDLAB_ONESHOT") != START:
         raise RuntimeError("one-shot guard")
     key = os.environ.get("AMD_API_KEY", "")
@@ -221,6 +221,11 @@ def make_live(metrics):
         response = fetch("/chat/completions", payload)
         metrics.append(usage_row(role, response))
         m = response["choices"][0]["message"]
+        for field in ("reasoning_content", "reasoning"):
+            value = m.get(field)
+            if isinstance(value, str) and value.strip():
+                reasoning.append({"role":role,"request":calls,"field":field,"text":value[:20000]})
+                break
         return decode_choice(m,offered)
     return choose
 
@@ -275,9 +280,10 @@ def main():
     if a.self_test:
         self_test()
     else:
-        metrics = []
-        result = run(make_live(metrics))
+        metrics, reasoning = [], []
+        result = run(make_live(metrics, reasoning))
         result["usage_by_request"] = metrics
+        result["provider_reasoning"] = reasoning
         Path(a.out).write_text(json.dumps({"model":MODEL,"synthetic":True,**result},
                                ensure_ascii=False,indent=2),encoding="utf-8")
         print("Completed bounded fictional relay; see private work artifact for the transcript.")
