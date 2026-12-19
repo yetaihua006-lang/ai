@@ -56,3 +56,5 @@ jobs:
           ]
           print('WORLDLAB_BOARD_RESULT ' + json.dumps(summary, ensure_ascii=False))
           PY
+
+# Query-catalog comparison; all model settings remain unchanged.
