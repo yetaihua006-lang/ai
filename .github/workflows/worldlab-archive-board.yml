@@ -58,3 +58,5 @@ jobs:
           PY
 
 # Query-catalog comparison; all model settings remain unchanged.
+
+# Speaker-identity comparison; current archive and model settings retained.
