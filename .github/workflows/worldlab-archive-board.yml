@@ -23,7 +23,9 @@ jobs:
   fictional-board:
     needs: offline
     if: >-
-      github.run_attempt == 1 && github.event.head_commit.message == 'experiment(worldlab): start fictional archive board once'
+      github.run_attempt == 1 &&
+      (github.event.head_commit.message == 'experiment(worldlab): start fictional archive board once' ||
+       github.event.head_commit.message == 'experiment(worldlab): run Neon inside the archive board once')
     runs-on: ubuntu-latest
     timeout-minutes: 17
     steps:
@@ -32,10 +34,18 @@ jobs:
         with:
           python-version: '3.11'
       - name: Run the bounded fictional conversation
+        if: github.event.head_commit.message == 'experiment(worldlab): start fictional archive board once'
         env:
           WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
           AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
         run: python worldlab/archive_room/archive_board.py --live
+      - name: Run the bounded Neon and DeepSeek conversation
+        if: github.event.head_commit.message == 'experiment(worldlab): run Neon inside the archive board once'
+        env:
+          WORLDLAB_ONESHOT: ${{ github.event.head_commit.message }}
+          AMD_API_KEY: ${{ secrets.AMD_API_KEY }}
+          NEON_API_KEY: ${{ secrets.Gemini }}
+        run: python worldlab/archive_room/archive_board.py --live --inner-neon
       - uses: actions/upload-artifact@v4
         if: ${{ always() && hashFiles('archive_board_result.json') != '' }}
         with:
@@ -51,7 +61,7 @@ jobs:
           data = json.loads(Path('archive_board_result.json').read_text(encoding='utf-8'))
           summary = {k: data[k] for k in ('model','synthetic','requests','posted_prop','exhibit_open','board','unposted_model_text')}
           summary['tool_events'] = [{k: x[k] for k in ('role','tool','args')} for x in data['tool_events']]
-          summary.update({k: data.get(k) for k in ('status','error_type','pending_role','http_status','request_timings','requests_by_role','world_at')})
+          summary.update({k: data.get(k) for k in ('status','error_type','pending_role','http_status','request_timings','requests_by_role','world_at','models_by_role','neon_spending')})
           summary['usage_by_request'] = data.get('usage_by_request', [])
           summary['reasoning_excerpt'] = [
               {'role': e['role'], 'request': e['request'], 'field': e['field'], 'text': e['text'][:900], 'chars': len(e['text'])}
