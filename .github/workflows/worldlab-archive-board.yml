@@ -49,5 +49,10 @@ jobs:
           data = json.loads(Path('archive_board_result.json').read_text(encoding='utf-8'))
           summary = {k: data[k] for k in ('model','synthetic','requests','posted_prop','exhibit_open','board','unposted_model_text')}
           summary['tool_events'] = [{k: x[k] for k in ('role','tool','args')} for x in data['tool_events']]
+          summary['usage_by_request'] = data.get('usage_by_request', [])
+          summary['reasoning_excerpt'] = [
+              {'role': e['role'], 'request': e['request'], 'field': e['field'], 'text': e['text'][:900], 'chars': len(e['text'])}
+              for e in data.get('provider_reasoning', []) if e['role'] == '馆内'
+          ]
           print('WORLDLAB_BOARD_RESULT ' + json.dumps(summary, ensure_ascii=False))
           PY
