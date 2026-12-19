@@ -1,138 +1,71 @@
-name: WorldLab ModelScope flagship comparison
+name: WorldLab Step and GLM text routing
 on:
   push:
     branches: [gpt/worldlab-v01]
     paths: [.github/workflows/worldlab-modelscope-flagships-once.yml]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  compare:
+  probe:
     if: >-
       github.run_attempt == 1 &&
-      github.event.head_commit.message == 'experiment(worldlab): compare native Step 5 Preview and GLM 5.2 once'
+      github.event.head_commit.message == 'experiment(worldlab): isolate native flagship text routing once'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Run isolated archive comparison
+      - name: Probe each unsuffixed model once
         env:
           MODELSCOPE_TOKEN: ${{ secrets.MOTA_API_KEY }}
         run: |
-          python3 -u - <<'PY'
-          import json
-          import os
-          import sys
-          import time
-          import urllib.error
-          import urllib.request
-          
-          sys.path.insert(0, "worldlab/archive_room")
-          import archive_room
-          
-          KEY = os.environ.pop("MODELSCOPE_TOKEN", "").strip()
-          ROOT = "https://api-inference.modelscope.cn/v1/chat/completions"
-          MODELS = {"step":"stepfun-ai/Step-5-Preview", "glm":"ZhipuAI/GLM-5.2"}
-          PROMPT = [
-              {"role":"system","content":"你是 WorldLab 虚构档案室的馆内值守员，今天是 2027-04-01。你只能查本地合成档案，给馆外来信留一条回复。只陈述档案能支持的结论，未知则注明。"},
-              {"role":"user","content":"我在核对二月底那次人工值守切换：通知日期、预计什么时候切换，以及是否写了签收条件？也想区分通知写了什么和当时实际做了什么。麻烦帮我查一下。"},
-          ]
+          cat > /tmp/modelscope_text_probe.py <<'PY'
+          import json, os, time, urllib.request, urllib.error
           
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
                   return None
           
-          def emit(kind, value):
-              s = json.dumps(value, ensure_ascii=True, separators=(",", ":"))
-              if KEY:
-                  s = s.replace(KEY, "[redacted]")
-              print(kind, s, flush=True)
+          key = os.environ.pop("MODELSCOPE_TOKEN", "").strip()
+          if not key:
+              print("KIMI_STATUS {\"error\":\"secret_missing\"}")
+              raise SystemExit(0)
           
-          def trial(version, cap=6):
-              choose = archive_room.bind("investigator")
-              tools = archive_room.specs("investigator")
-              allowed = {t["function"]["name"] for t in tools}
-              messages = list(PROMPT)
-              valid = 0
-              found = set()
-              start = time.monotonic()
-              for turn in range(1, cap + 1):
-                  payload = dict(model=MODELS[version], messages=messages, max_tokens=1800,
-                                 temperature=0.2, tools=tools, tool_choice="auto")
-                  if turn == cap:
-                      payload["tool_choice"] = "none"
-                      payload["messages"] = messages + [{"role":"user","content":"请用已查到的材料给出回复。"}]
-                  req = urllib.request.Request(ROOT, data=json.dumps(payload).encode(),
-                      headers={"Authorization":"Bearer "+KEY,"Content-Type":"application/json"}, method="POST")
-                  tick = time.monotonic()
-                  try:
-                      with urllib.request.build_opener(NoRedirect()).open(req,timeout=57) as response:
-                          obj = json.load(response)
-                      choice = obj["choices"][0]
-                      m = choice["message"]
-                  except urllib.error.HTTPError as e:
-                      try:
-                          body = e.read(8192).decode("utf-8", errors="replace").lower()
-                      except Exception:
-                          body = ""
-                      flags = dict(
-                          daily=any(x in body for x in ("daily", "per day", "每日", "当日", "今日")),
-                          quota=any(x in body for x in ("quota", "额度", "次数用完", "调用次数")),
-                          balance=any(x in body for x in ("balance", "insufficient", "余额", "不足", "魔粒", "magicube")),
-                          frequency=any(x in body for x in ("rate limit", "too many requests", "限流", "频率", "并发")),
-                          model_unavailable=any(x in body for x in ("overload", "model is busy", "模型繁忙", "模型不可用"))
-                      )
-                      retry = (e.headers.get("Retry-After") or "").strip()
-                      emit("MOTA_TRIAL", dict(version=version, turn=turn, http=e.code, valid_tools=valid,
-                          api_hints=flags, retry_after_s=int(retry) if retry.isdecimal() and len(retry)<8 else None,
-                          elapsed_s=round(time.monotonic()-start, 2)))
-                      return valid
-                  except Exception as e:
-                      emit("MOTA_TRIAL", dict(version=version, turn=turn, error=type(e).__name__, valid_tools=valid,
-                          elapsed_s=round(time.monotonic()-start, 2)))
-                      return valid
-                  content = m.get("content") or ""
-                  calls = m.get("tool_calls") or []
-                  emit("MOTA_TURN", dict(version=version, turn=turn, api_model=obj.get("model"),
-                        finish=choice.get("finish_reason"), usage=obj.get("usage"),
-                        wall_s=round(time.monotonic()-tick, 2), tool_count=len(calls)))
-                  if not calls or turn == cap:
-                      emit("MOTA_TRIAL", dict(version=version, turn=turn, valid_tools=valid,
-                           observed=sorted(found), elapsed_s=round(time.monotonic()-start, 2),
-                           finish=choice.get("finish_reason"), reply=content[:3000]))
-                      return valid
-                  outgoing = {"role":"assistant","content":content,"tool_calls":calls}
-                  if isinstance(m.get("reasoning_content"), str):
-                      outgoing["reasoning_content"] = m["reasoning_content"]
-                  messages.append(outgoing)
-                  for call in calls:
-                      f = call.get("function") or {}
-                      name = f.get("name")
-                      try:
-                          args = json.loads(f.get("arguments", "{}"))
-                          result = choose(name, args) if name in allowed else {"status":"not_available"}
-                      except (ValueError, TypeError):
-                          args, result = {}, {"status":"invalid_arguments"}
-                      meta = {"status":result.get("status"),"id":result.get("id"),"total":result.get("total"),
-                              "next_offset":result.get("next_offset")}
-                      if result.get("status") == "ok":
-                          valid += 1
-                          if result.get("id") == "route-01":
-                              found.add("FEB_NOTICE_READ")
-                          for row in result.get("rows", []):
-                              if row.get("date") == "2027-03-16":
-                                  tag = row.get("event")
-                                  if tag:
-                                      found.add("MAR16_"+tag)
-                      emit("MOTA_TOOL", dict(version=version, turn=turn, name=name, args=args, result=meta))
-                      messages.append({"role":"tool","tool_call_id":call["id"],"content":json.dumps(result, ensure_ascii=False)})
-              return valid
-          
-          archive_room.self_test()
-          if not KEY:
-              print("MOTA_RESULT secret_missing")
-          else:
-              trial("step")
-              trial("glm")
+          import sys
+          model = sys.argv[1]
+          payload = dict(model=model, messages=[{"role":"user","content":"连通性测试。只回复 READY。"}], max_tokens=256)
+          req = urllib.request.Request(
+              "https://api-inference.modelscope.cn/v1/chat/completions",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type":"application/json","Authorization":"Bearer "+key},
+              method="POST",
+          )
+          start = time.monotonic()
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(req, timeout=90) as resp:
+                  obj = json.load(resp)
+              out = obj["choices"][0]
+              m = out["message"]
+              result = dict(http=200, expected_model=obj.get("model")==model,
+                            finish=out.get("finish_reason"), replied_ready=(m.get("content") or "").strip()=="READY",
+                            usage=obj.get("usage"))
+          except urllib.error.HTTPError as e:
+              try:
+                  body = e.read(8192).decode("utf-8", errors="replace").lower()
+              except Exception:
+                  body = ""
+              groups = {
+                  "tool": ("tool", "function", "工具调用"),
+                  "stream": ("stream", "流式"),
+                  "model": ("model", "模型"),
+                  "provider": ("dashscope", "api-provider", "provider", "提供方", "百炼"),
+                  "quota": ("quota", "额度", "调用次数", "余额", "魔粒"),
+                  "unavailable": ("not found", "not support", "does not exist", "不存在", "不支持", "不可用", "模型不可用"),
+                  "busy": ("overload", "rate limit", "too many requests", "limit reached", "限流", "繁忙", "频率", "并发")
+              }
+              result = dict(http=e.code, hints=[label for label, terms in groups.items() if any(t in body for t in terms)])
+          except Exception as e:
+              result = dict(error=type(e).__name__)
+          result["wall_s"] = round(time.monotonic()-start, 2)
+          result["requested_model"] = model
+          print("FLAG_TEXT", json.dumps(result, ensure_ascii=True).replace(key, "[redacted]"))
           PY
+          python3 -u /tmp/modelscope_text_probe.py stepfun-ai/Step-5-Preview
+          python3 -u /tmp/modelscope_text_probe.py ZhipuAI/GLM-5.2
