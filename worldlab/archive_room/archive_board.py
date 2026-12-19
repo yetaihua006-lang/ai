@@ -11,6 +11,7 @@ import html
 import math
 import os
 import re
+import time
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -20,6 +21,8 @@ CUE = "访客票·纸鸢七号"
 MODEL = "DeepSeek-V4.1-Flash"
 BASE = "https://developer.amd.com.cn/radeon/api/v1"
 MAX_CALLS = 12
+MODEL_TIMEOUT = 240
+RUN_DEADLINE = 14 * 60
 START = "experiment(worldlab): start fictional archive board once"
 INNER, OUTER = "馆内", "馆外"
 BOARD_NAMES = {INNER: "游隼（馆内）", OUTER: "馆外"}
@@ -90,7 +93,7 @@ class Scene:
         self.events.append({"role":role,"tool":name,"args":args,"result":result})
         return result
 
-def run(choose):
+def run(choose, checkpoint=None):
     """Choose is injected during tests; only the opt-in live CLI uses AMD."""
     scene = Scene()
     methods = {INNER: [], OUTER: []}
@@ -104,6 +107,13 @@ def run(choose):
                "档案室不接受你的查询。只使用当轮列出来的工具。",
     }
     steps = 0
+    def snapshot(status, **extra):
+        state = {"status":status,"requests":steps,"posted_prop":scene.lent,
+                 "exhibit_open":scene.exhibit_open,"board":list(scene.board),
+                 "tool_events":list(scene.events),"unposted_model_text":list(unsent),**extra}
+        if checkpoint:
+            checkpoint(state)
+        return state
     for _ in range(3):
         for role in (INNER, OUTER):
             peer = OUTER if role == INNER else INNER
@@ -111,25 +121,29 @@ def run(choose):
             for _ in range(2):
                 offered = scene.tools(role)
                 # Only publicly posted text crosses between the two sessions.
-                action = choose(role, role_ctx[role] + identity, list(scene.board), methods[role], offered)
                 steps += 1
+                snapshot("awaiting_model",pending_role=role)
+                try:
+                    action = choose(role, role_ctx[role] + identity, list(scene.board), methods[role], offered)
+                except Exception as exc:
+                    snapshot("interrupted",pending_role=role,error_type=type(exc).__name__,
+                             http_status=getattr(exc,"code",None))
+                    raise
                 if action is None:
+                    snapshot("running")
                     break
                 if isinstance(action, str):
                     unsent.append({"role":role,"text":action[:1200]})
+                    snapshot("running")
                     break
                 name,args = action
                 result = scene.call(role,name,args)
                 methods[role].append({"own_action":name,"args":args,"response":result})
+                snapshot("running")
                 if name == "post_board" and result["status"] == "posted":
                     break
-    return {"requests":steps,"posted_prop":scene.lent,
-            "exhibit_open":scene.exhibit_open,"board":scene.board,"tool_events":scene.events,
-            "unposted_model_text":unsent}
+    return snapshot("completed")
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self,*args,**kwargs):
-        return None
 
 def decode_choice(m, offered):
     names = {x["function"]["name"] for x in offered}
@@ -186,13 +200,14 @@ def usage_row(role, response):
     row["reasoning_tokens"] = reasoning
     return row
 
-def make_live(metrics, reasoning):
+def make_live(metrics, reasoning, timings):
     if os.environ.get("WORLDLAB_ONESHOT") != START:
         raise RuntimeError("one-shot guard")
     key = os.environ.get("AMD_API_KEY", "")
     if not key.startswith("rc-"):
         raise RuntimeError("missing official free account key")
     opener = build_opener(NoRedirect())
+    deadline = time.monotonic() + RUN_DEADLINE
 
     def fetch(path, payload=None):
         raw = None if payload is None else json.dumps(payload,ensure_ascii=False).encode()
@@ -200,7 +215,10 @@ def make_live(metrics, reasoning):
             raise RuntimeError("input cap")
         req = Request(BASE + path, data=raw, headers={"Authorization":"Bearer "+key,
                       "Content-Type":"application/json","Accept":"application/json"})
-        with opener.open(req,timeout=120 if raw else 35) as response:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("conversation deadline")
+        with opener.open(req,timeout=min(MODEL_TIMEOUT if raw else 35, remaining)) as response:
             return json.loads(response.read(1_048_577))
 
     left = fetch("/usage").get("daily_cost_remaining_usd")
@@ -221,7 +239,14 @@ def make_live(metrics, reasoning):
                        {"role":"user","content":json.dumps(history_packet,ensure_ascii=False)}],
                    "tools":offered,"tool_choice":"auto"}
         calls += 1
-        response = fetch("/chat/completions", payload)
+        started = time.monotonic()
+        try:
+            response = fetch("/chat/completions", payload)
+        except Exception as exc:
+            timings.append({"request":calls,"role":role,"seconds":round(time.monotonic()-started,3),
+                            "status":"error","error_type":type(exc).__name__})
+            raise
+        timings.append({"request":calls,"role":role,"seconds":round(time.monotonic()-started,3),"status":"returned"})
         metrics.append(usage_row(role, response))
         m = response["choices"][0]["message"]
         for field in ("reasoning_content", "reasoning"):
@@ -273,7 +298,21 @@ def self_test():
     r = run(stub)
     assert not r["exhibit_open"] and r["requests"] <= MAX_CALLS
     assert all(CUE not in m["text"] for m in r["board"])  # private drawer wasn't copied
-    print("PASS: separate sessions, board-only exterior, evidence-only branch, scripted exhibition branch, request cap")
+    checkpoints = []
+    def break_after_post(role, prompt, board, private, offered):
+        if role == INNER and not private:
+            return ("post_board", {"text":"收到一条新的归档回执。"})
+        raise TimeoutError("simulated timeout")
+    try:
+        run(break_after_post, checkpoints.append)
+        raise AssertionError("expected timeout")
+    except TimeoutError:
+        last = checkpoints[-1]
+        assert last["status"] == "interrupted" and last["pending_role"] == OUTER
+        assert last["requests"] == 2 and len(last["board"]) == 3
+        assert last["board"][-1]["text"] == "收到一条新的归档回执。"
+        assert last["error_type"] == "TimeoutError"
+    print("PASS: split roles, board-only exterior, scripted branches, request cap and partial trace after timeout")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -285,13 +324,26 @@ def main():
     if a.self_test:
         self_test()
     else:
-        metrics, reasoning = [], []
-        result = run(make_live(metrics, reasoning))
-        result["usage_by_request"] = metrics
-        result["provider_reasoning"] = reasoning
-        Path(a.out).write_text(json.dumps({"model":MODEL,"synthetic":True,**result},
-                               ensure_ascii=False,indent=2),encoding="utf-8")
-        print("Completed bounded fictional relay; see private work artifact for the transcript.")
+        metrics, reasoning, timings = [], [], []
+        out = Path(a.out)
+        def save(result):
+            tmp = out.with_suffix(out.suffix + ".tmp")
+            tmp.write_text(json.dumps({"model":MODEL,"synthetic":True,**result,
+                                      "usage_by_request":metrics,"provider_reasoning":reasoning,
+                                      "request_timings":timings},
+                                      ensure_ascii=False,indent=2),encoding="utf-8")
+            tmp.replace(out)
+        base = {"requests":0,"posted_prop":False,"exhibit_open":False,"board":OPENING,
+                "tool_events":[],"unposted_model_text":[]}
+        save({"status":"preflight",**base})
+        try:
+            choose = make_live(metrics,reasoning,timings)
+        except Exception as exc:
+            save({"status":"preflight_failed","error_type":type(exc).__name__,
+                  "http_status":getattr(exc,"code",None),**base})
+            raise
+        run(choose,save)
+        print("Completed bounded fictional relay; see work artifact for the transcript.")
 
 if __name__ == "__main__":
     main()
