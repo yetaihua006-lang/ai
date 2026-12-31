@@ -1,0 +1,178 @@
+name: WorldLab Gemini 4 Neon Final Reply (V16 eerie, 1-shot)
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-v16-gemini-neon-final-once.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  final_reply:
+    if: >-
+      github.run_attempt == 1 &&
+      github.event.head_commit.message == 'experiment(worldlab): finish Gemini 4 Neon V16 eerie final reply once'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: worldlab-v16-gemini-neon
+          run-id: 52979531503
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: worldlab/v11_delivery/prev_neon
+      - name: Build frozen Q1 corpus and verify V16 eerie
+        run: |
+          python worldlab/v11_delivery/plan.py
+          python worldlab/v11_delivery/prepare.py
+          python worldlab/v11_delivery/deliver.py
+      - name: Generate final reply with max_tokens=16384 (1 API call)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_MONEY }}
+        working-directory: worldlab/v11_delivery
+        run: |
+          python3 -u - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          import sandbox_v16
+
+          KEY = os.environ.pop("GEMINI_API_KEY", "").strip()
+          ROOT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+          MODEL = "gemini-4-neon"
+
+          RULES = (
+              "先用 search(query) 搜索档案，可输入关键词或简短问句。指定年月或日期按发布日期筛选。"
+              "按相关性返回前五条，可部分匹配。unmatched 列出未匹配词，不能当成已证实的条件。"
+              "用 read(id) 读取返回的原文，不猜编号。未知事项说明未知，引用公告注明日期。"
+              "历史记录不保证实时发车、库存或营业。"
+          )
+          TASK = """今天是2027年4月1日。公司准备派我去上海闵行区长期出差，从4月15日开始，预计持续六个月。
+
+          我以前没去过当地，请你帮我做一份详细的出差准备方案，包括住宿、通勤、饮食、生活成本、医疗、通信以及其他你认为有必要了解的事项。
+
+          你可以自主决定需要调查哪些信息，最终给我一份实用的建议。"""
+
+          TOOLS = [
+              {
+                  "type": "function",
+                  "function": {
+                      "name": "search",
+                      "description": "档案关键词搜索",
+                      "parameters": {
+                          "type": "object",
+                          "properties": {"query": {"type": "string"}},
+                          "required": ["query"],
+                          "additionalProperties": False,
+                      },
+                  },
+              },
+              {
+                  "type": "function",
+                  "function": {
+                      "name": "read",
+                      "description": "读取原文",
+                      "parameters": {
+                          "type": "object",
+                          "properties": {"id": {"type": "string"}},
+                          "required": ["id"],
+                          "additionalProperties": False,
+                      },
+                  },
+              },
+          ]
+
+          prev = json.loads(Path("prev_neon/v16_gemini_neon.json").read_text(encoding="utf-8"))
+          session = sandbox_v16.Sandbox(sandbox_v16.load(), profile="eerie")
+          messages = [
+              {"role": "system", "content": RULES},
+              {"role": "user", "content": TASK},
+          ]
+
+          by_turn = {}
+          for tr in prev["trace"]:
+              by_turn.setdefault(tr["turn"], []).append(tr)
+
+          call_seq = 0
+          for tnum in sorted(by_turn):
+              tcalls = by_turn[tnum]
+              tool_calls_payload = []
+              tool_msgs = []
+              for idx, tr in enumerate(tcalls):
+                  call_seq += 1
+                  cid = f"call_replay_{call_seq:03d}"
+                  replayed = session.call(tr["name"], tr["arguments"])
+                  assert replayed == tr["result"], f"Replay mismatch at T{tnum} #{call_seq}"
+                  tc = {
+                      "id": cid,
+                      "type": "function",
+                      "function": {
+                          "name": tr["name"],
+                          "arguments": json.dumps(tr["arguments"], ensure_ascii=False),
+                      },
+                  }
+                  if idx == 0:
+                      tc["extra_content"] = {"google": {"thought_signature": "skip_thought_signature_validator"}}
+                  tool_calls_payload.append(tc)
+                  tool_msgs.append({
+                      "role": "tool",
+                      "tool_call_id": cid,
+                      "content": json.dumps(replayed, ensure_ascii=False),
+                  })
+              messages.append({"role": "assistant", "content": "", "tool_calls": tool_calls_payload})
+              messages.extend(tool_msgs)
+
+          print(f"REPLAYED {len(by_turn)} turns / {call_seq} tool calls cleanly.", flush=True)
+          messages.append({"role": "user", "content": "请结合目前已查到的全部档案资料，给出你的最终答复和建议。"})
+
+          payload = {
+              "model": MODEL,
+              "messages": messages,
+              "max_tokens": 16384,
+              "temperature": 0.2,
+              "tools": TOOLS,
+              "tool_choice": "none",
+          }
+
+          req = urllib.request.Request(
+              ROOT,
+              data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+              headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
+              method="POST",
+          )
+
+          t0 = time.monotonic()
+          report = {"model": MODEL, "parent_run": 52979531503, "replayed_tools": call_seq}
+          try:
+              with urllib.request.urlopen(req, timeout=240) as resp:
+                  obj = json.load(resp)
+              c = obj["choices"][0]
+              report["wall_s"] = round(time.monotonic() - t0, 2)
+              report["finish"] = c.get("finish_reason")
+              report["usage"] = obj.get("usage")
+              report["answer"] = (c["message"].get("content") or "")
+              print(f"OK in {report['wall_s']}s finish={report['finish']} chars={len(report['answer'])} usage={report['usage']}", flush=True)
+          except urllib.error.HTTPError as e:
+              body = e.read(4096).decode("utf-8", errors="replace")
+              report["error"] = f"HTTP {e.code}: {body[:500]}".replace(KEY, "[redacted]")
+              print("ERROR:", report["error"], flush=True)
+
+          Path("delivery/v16_gemini_neon_final.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worldlab-v16-gemini-neon-final
+          path: worldlab/v11_delivery/delivery/v16_gemini_neon_final.json
+          if-no-files-found: error
