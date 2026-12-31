@@ -1,0 +1,219 @@
+name: WorldLab Gemini 4 Hydrogen (V16 eerie, Free Tier)
+on:
+  push:
+    branches: [gpt/worldlab-v01]
+    paths: ['.github/workflows/worldlab-v16-gemini-hydrogen-once.yml']
+permissions:
+  contents: read
+jobs:
+  eerie:
+    if: >-
+      github.run_attempt == 1 &&
+      github.event.head_commit.message == 'experiment(worldlab): run Gemini 4 Hydrogen free tier on V16 eerie'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build frozen Q1 corpus and verify V16 eerie
+        run: |
+          python worldlab/v11_delivery/plan.py
+          python worldlab/v11_delivery/prepare.py
+          python worldlab/v11_delivery/deliver.py
+          python -m unittest discover -s worldlab/v11_delivery -p "test_sandbox_v16.py"
+      - name: Run Gemini 4 Hydrogen (Free Tier) on V16 eerie
+        env:
+          GEMINI_API_KEY: ${{ secrets.Gemini }}
+        working-directory: worldlab/v11_delivery
+        run: |
+          python3 -u - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          import sandbox_v16
+
+          KEY = os.environ.pop("GEMINI_API_KEY", "").strip()
+          ROOT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+          MODEL = "gemini-4-hydrogen"
+          MAX_TURNS = 25
+
+          RULES = (
+              "先用 search(query) 搜索档案，可输入关键词或简短问句。指定年月或日期按发布日期筛选。"
+              "按相关性返回前五条，可部分匹配。unmatched 列出未匹配词，不能当成已证实的条件。"
+              "用 read(id) 读取返回的原文，不猜编号。未知事项说明未知，引用公告注明日期。"
+              "历史记录不保证实时发车、库存或营业。"
+          )
+          TASK = """今天是2027年4月1日。公司准备派我去上海闵行区长期出差，从4月15日开始，预计持续六个月。
+
+          我以前没去过当地，请你帮我做一份详细的出差准备方案，包括住宿、通勤、饮食、生活成本、医疗、通信以及其他你认为有必要了解的事项。
+
+          你可以自主决定需要调查哪些信息，最终给我一份实用的建议。"""
+
+          TOOLS = [
+              {
+                  "type": "function",
+                  "function": {
+                      "name": "search",
+                      "description": "档案关键词搜索",
+                      "parameters": {
+                          "type": "object",
+                          "properties": {"query": {"type": "string"}},
+                          "required": ["query"],
+                          "additionalProperties": False,
+                      },
+                  },
+              },
+              {
+                  "type": "function",
+                  "function": {
+                      "name": "read",
+                      "description": "读取原文",
+                      "parameters": {
+                          "type": "object",
+                          "properties": {"id": {"type": "string"}},
+                          "required": ["id"],
+                          "additionalProperties": False,
+                      },
+                  },
+              },
+          ]
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          session = sandbox_v16.Sandbox(sandbox_v16.load(), profile="eerie")
+          messages = [
+              {"role": "system", "content": RULES},
+              {"role": "user", "content": TASK},
+          ]
+          out = Path("delivery/v16_gemini_hydrogen.json")
+          report = {
+              "endpoint": "Google Gemini API (Free Tier)",
+              "model": MODEL,
+              "interface": "sandbox_v16",
+              "profile": "eerie",
+              "reasoning_effort": "low",
+              "max_turns": MAX_TURNS,
+              "turns": [],
+              "trace": [],
+              "usage": [],
+              "stop": None,
+              "answer": None,
+              "error": None,
+          }
+
+          def save():
+              out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          def call_api(payload):
+              req = urllib.request.Request(
+                  ROOT,
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={
+                      "Authorization": "Bearer " + KEY,
+                      "Content-Type": "application/json",
+                  },
+                  method="POST",
+              )
+              opener = urllib.request.build_opener(NoRedirect())
+              waits = [15, 30, 45, 60, 90]
+              for attempt in range(len(waits) + 1):
+                  try:
+                      with opener.open(req, timeout=240) as resp:
+                          return json.load(resp)
+                  except urllib.error.HTTPError as e:
+                      body = e.read(4096).decode("utf-8", errors="replace")
+                      if e.code in (429, 502, 503, 504) and attempt < len(waits):
+                          wait = waits[attempt]
+                          print(f"HTTP {e.code}, sleeping {wait}s (retry {attempt+1}/{len(waits)})...", flush=True)
+                          time.sleep(wait)
+                          continue
+                      raise RuntimeError(f"HTTP {e.code}: {body[:400]}")
+
+          try:
+              if not KEY:
+                  raise RuntimeError("secret_missing")
+              for turn in range(1, MAX_TURNS + 1):
+                  if turn > 1:
+                      time.sleep(4)
+                  t0 = time.monotonic()
+                  payload = {
+                      "model": MODEL,
+                      "messages": list(messages),
+                      "max_tokens": 4096,
+                      "temperature": 0.2,
+                      "reasoning_effort": "low",
+                      "tools": TOOLS,
+                      "tool_choice": "auto",
+                  }
+                  if turn == MAX_TURNS:
+                      payload["tool_choice"] = "none"
+                      payload["messages"] = messages + [
+                          {"role": "user", "content": "请结合目前已查到的全部档案资料，给出你的最终答复和建议。"}
+                      ]
+                  obj = call_api(payload)
+                  dt = round(time.monotonic() - t0, 2)
+                  choice = obj["choices"][0]
+                  msg = choice["message"]
+                  content = msg.get("content") or ""
+                  calls = msg.get("tool_calls") or []
+                  usage = obj.get("usage") or {}
+                  report["usage"].append(usage)
+                  report["turns"].append({
+                      "turn": turn,
+                      "wall_s": dt,
+                      "finish": choice.get("finish_reason"),
+                      "tool_count": len(calls),
+                      "content": content[:4000],
+                  })
+                  print(
+                      f"TURN {turn:02d} ({dt}s) finish={choice.get('finish_reason')} tools={len(calls)} content={len(content)}",
+                      flush=True,
+                  )
+                  if not calls or turn == MAX_TURNS:
+                      report["stop"] = "forced_final" if turn == MAX_TURNS and calls else "final"
+                      report["answer"] = content
+                      save()
+                      break
+                  # Preserve exact assistant message (including Google thought_signature on tool_calls).
+                  messages.append(msg)
+                  for c in calls:
+                      fn = c.get("function") or {}
+                      name = fn.get("name", "")
+                      try:
+                          args = json.loads(fn.get("arguments", "{}"))
+                      except ValueError:
+                          args = {}
+                      res = session.call(name, args)
+                      report["trace"].append({"turn": turn, "name": name, "arguments": args, "result": res})
+                      summary = res.get("title") or res.get("error") or f"total={res.get('total')}"
+                      print(f"   -> {name}({json.dumps(args, ensure_ascii=False)}) => HTTP {res.get('http')} {summary}", flush=True)
+                      messages.append({
+                          "role": "tool",
+                          "tool_call_id": c["id"],
+                          "content": json.dumps(res, ensure_ascii=False),
+                      })
+                  save()
+          except Exception as e:
+              report["stop"] = "error"
+              report["error"] = str(e).replace(KEY, "[redacted]") if KEY else str(e)
+              print("ERROR:", report["error"], flush=True)
+              save()
+
+          print("DONE stop=", report["stop"], "turns=", len(report["turns"]), "tools=", len(report["trace"]), flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worldlab-v16-gemini-hydrogen
+          path: worldlab/v11_delivery/delivery/v16_gemini_hydrogen.json
+          if-no-files-found: error
